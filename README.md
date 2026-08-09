@@ -1,2 +1,1 @@
-# FUT-26E-Vehicle-Telemetry-Sensing-System
-FUT-26E Vehicle Telemetry &amp; Sensing System — Formula Student Car Software &amp; Hardware Architecture
+这个是基于JAVA编写的串口收发模块，应用与大学生方程式（FSAE）使用队伍是福建理工大学FUT方程式车队。底层通过HC-12（433MHZ）无线串口传输至PC端从而实时读取跑动时的赛车信息，然后进行一系列的转换存储并显示在swing编写的gui以及存储文件内以做后续数据分析处理等工作
