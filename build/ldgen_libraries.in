@@ -91,11 +91,14 @@ $<TARGET_FILE:__idf_AK09911C>
 $<TARGET_FILE:__idf_AS5600>
 $<TARGET_FILE:__idf_BLE_APP>
 $<TARGET_FILE:__idf_Button>
+$<TARGET_FILE:__idf_CD74HC4067PWR>
 $<TARGET_FILE:__idf_sdspi>
 $<TARGET_FILE:__idf_GPS>
+$<TARGET_FILE:__idf_HX711>
 $<TARGET_FILE:__idf_IIC>
 $<TARGET_FILE:__idf_MPU6050>
 $<TARGET_FILE:__idf_MPU9250>
+$<TARGET_FILE:__idf_SUSADC>
 $<TARGET_FILE:__idf_Serial>
 $<TARGET_FILE:__idf_TWAI>
 $<TARGET_FILE:__idf_lv_port>

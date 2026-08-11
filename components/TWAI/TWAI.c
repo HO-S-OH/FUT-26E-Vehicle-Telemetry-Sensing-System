@@ -6,10 +6,11 @@ esp_err_t TWAI_Init(void)
 {
     twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_20, GPIO_NUM_19, TWAI_MODE_NORMAL);
     twai_timing_config_t t_config = TWAI_TIMING_CONFIG_250KBITS();
-    twai_filter_config_t f_config = {
-        .acceptance_code = 0x0CFFC6EF << 3,
-        .acceptance_mask = 0x0FFFFEFF << 3,
-        .single_filter = true};
+    // twai_filter_config_t f_config = {
+    //     .acceptance_code = 0x0CFFC6EF << 3,
+    //     .acceptance_mask = 0x0FFFFEFF << 3,
+    //     .single_filter = true};
+    twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
     twai_driver_install(&g_config, &t_config, &f_config);
     twai_start();
     return ESP_OK;

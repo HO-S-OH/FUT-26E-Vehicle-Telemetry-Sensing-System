@@ -91,11 +91,14 @@ E:/ESP32/esp32-project/20251128/build/esp-idf/AK09911C/libAK09911C.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/AS5600/libAS5600.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/BLE_APP/libBLE_APP.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/Button/libButton.a
+E:/ESP32/esp32-project/20251128/build/esp-idf/CD74HC4067PWR/libCD74HC4067PWR.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/sdspi/libsdspi.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/GPS/libGPS.a
+E:/ESP32/esp32-project/20251128/build/esp-idf/HX711/libHX711.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/IIC/libIIC.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/MPU6050/libMPU6050.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/MPU9250/libMPU9250.a
+E:/ESP32/esp32-project/20251128/build/esp-idf/SUSADC/libSUSADC.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/Serial/libSerial.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/TWAI/libTWAI.a
 E:/ESP32/esp32-project/20251128/build/esp-idf/lv_port/liblv_port.a

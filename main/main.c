@@ -24,12 +24,21 @@
 #include "iic.h"
 #include "MPU6050.h"
 
-char Begin_write_buffer[32] = {0};
+#include "CD74HC4067PWR.h"
+
+#include "SUSADC.h"
+
+// char Begin_write_buffer[32] = {0};
 
 // void Init_task(void *param)
 // {
-//     IIC_Init(GPIO_NUM_8, GPIO_NUM_3);
-//      uart_init();
+//     IIC_Init(GPIO_NUM_17, GPIO_NUM_18);
+//     // uart_init();
+//     while (1)
+//     {
+//         vTaskDelay(pdMS_TO_TICKS(1000));
+//     }
+//     // vTaskDelete(NULL); // 删除当前任务，合法退出
 // }
 
 // 串口任务
@@ -51,123 +60,123 @@ char Begin_write_buffer[32] = {0};
 // }
 
 // 串口任务
-char utc_time[14] = {0}, Lat[15], Lon[15], Speed[10], Speed_raw[10], utc_day[10] = {0};
+// char utc_time[14] = {0}, Lat[15], Lon[15], Speed[10], Speed_raw[10], utc_day[10] = {0};
 
-void GPS_Task(void *param)
-{
-    uart_init();
+// void GPS_Task(void *param)
+// {
+//     uart_init();
 
-    static uint8_t GPS_Init_buffer[64];
-    const char *init_cmd = "$PCAS02,100*1E\r\n"; // 加\r\n适配仪表换行
-    strcpy((char *)GPS_Init_buffer, init_cmd);   // 转换为char*避免类型警告
+//     static uint8_t GPS_Init_buffer[64];
+//     const char *init_cmd = "$PCAS02,100*1E\r\n"; // 加\r\n适配仪表换行
+//     strcpy((char *)GPS_Init_buffer, init_cmd);   // 转换为char*避免类型警告
 
-    //  正确获取指令实际长度（而非数组总长度）
-    int cmd_len = strlen((char *)GPS_Init_buffer);
-    uart_write_bytes(UART_NUM_2, GPS_Init_buffer, cmd_len);
+//     //  正确获取指令实际长度（而非数组总长度）
+//     int cmd_len = strlen((char *)GPS_Init_buffer);
+//     uart_write_bytes(UART_NUM_2, GPS_Init_buffer, cmd_len);
 
-    init_cmd = "$PCAS03,0,0,0,0,1,0,0,0,0,0,,,0,0*03\r\n"; // 加\r\n适配仪表换行
-    strcpy((char *)GPS_Init_buffer, init_cmd);             // 转换为char*避免类型警告
+//     init_cmd = "$PCAS03,0,0,0,0,1,0,0,0,0,0,,,0,0*03\r\n"; // 加\r\n适配仪表换行
+//     strcpy((char *)GPS_Init_buffer, init_cmd);             // 转换为char*避免类型警告
 
-    //  正确获取指令实际长度（而非数组总长度）
-    cmd_len = strlen((char *)GPS_Init_buffer);
-    uart_write_bytes(UART_NUM_2, GPS_Init_buffer, cmd_len);
-    static uint8_t uart_buffer[1024];
+//     //  正确获取指令实际长度（而非数组总长度）
+//     cmd_len = strlen((char *)GPS_Init_buffer);
+//     uart_write_bytes(UART_NUM_2, GPS_Init_buffer, cmd_len);
+//     static uint8_t uart_buffer[1024];
 
-    char Data_Status = 0, N_OR_S = 0, W_OR_E = 0;
+//     char Data_Status = 0, N_OR_S = 0, W_OR_E = 0;
 
-    while (1)
-    {
-        int rec = uart_read_bytes(UART_NUM_2, uart_buffer, 1024, pdMS_TO_TICKS(50));
-        if (rec && uart_buffer[0] == '$' && uart_buffer[3] == 'R' && uart_buffer[4] == 'M' && uart_buffer[5] == 'C')
-        {
-            int i = 7;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                utc_time[i - 7] = uart_buffer[i];
-                i++;
-            }
-            i++;
-            if (uart_buffer[i] != ',' && i < rec)
-            {
-                Data_Status = uart_buffer[i];
-                i++;
-            }
-            i++;
-            int8_t Lat_sign = 0;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                Lat[Lat_sign] = uart_buffer[i];
-                i++;
-                Lat_sign++;
-            }
-            Lat[Lat_sign] = NULL;
-            i++;
-            if (uart_buffer[i] != ',' && i < rec)
-            {
-                N_OR_S = uart_buffer[i];
-                i++;
-            }
-            i++;
-            int8_t Lon_sign = 0;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                Lon[Lon_sign] = uart_buffer[i];
-                i++;
-                Lon_sign++;
-            }
-            Lon[Lon_sign] = NULL;
-            i++;
-            if (uart_buffer[i] != ',' && i < rec)
-            {
-                W_OR_E = uart_buffer[i];
-                i++;
-            }
-            i++;
-            int8_t Speed_sign = 0;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                Speed[Speed_sign] = uart_buffer[i];
-                i++;
-                Speed_sign++;
-            }
-            Speed[Speed_sign] = NULL;
-            i++;
-            int8_t Speed_raw_sign = 0;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                Speed_raw[Speed_raw_sign] = uart_buffer[i];
-                i++;
-                Speed_raw_sign++;
-            }
-            Speed_raw[Speed_raw_sign] = NULL;
-            i++;
-            int8_t utc_day_sign = 0;
-            while (uart_buffer[i] != ',' && i < rec)
-            {
-                utc_day[utc_day_sign] = uart_buffer[i];
-                i++;
-                utc_day_sign++;
-            }
-            utc_day[utc_day_sign] = NULL;
-            // ESP_LOGI("Data", "bytes1: %s", &uart_buffer[7]);
-            // ESP_LOGI("Data", "bytes2: %s", utc_time);
-            // ESP_LOGI("Data", "Data_Status: %c", Data_Status);
-            // ESP_LOGI("Data", "Lat: %s", Lat);
-            // ESP_LOGI("Data", "N_OR_S: %c", N_OR_S);
-            // ESP_LOGI("Data", "Lon: %s", Lon);
-            // ESP_LOGI("Data", "W_OR_E: %c", W_OR_E);
-            // ESP_LOGI("Data", "Speed: %s", Speed);
-            // ESP_LOGI("Data", "Speed_raw: %s", Speed_raw);
-            // ESP_LOGI("Data", "Utc_day: %s", utc_day);
-            sdcard_GPStask(uart_buffer, (char *)utc_time, (char *)Lat, (char *)Lon, (char *)Speed,
-                           (char *)Speed_raw, (char *)utc_day);
-        }
-        vTaskDelay(pdMS_TO_TICKS(50));
-    }
-}
+//     while (1)
+//     {
+//         int rec = uart_read_bytes(UART_NUM_2, uart_buffer, 1024, pdMS_TO_TICKS(50));
+//         if (rec && uart_buffer[0] == '$' && uart_buffer[3] == 'R' && uart_buffer[4] == 'M' && uart_buffer[5] == 'C')
+//         {
+//             int i = 7;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 utc_time[i - 7] = uart_buffer[i];
+//                 i++;
+//             }
+//             i++;
+//             if (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 Data_Status = uart_buffer[i];
+//                 i++;
+//             }
+//             i++;
+//             int8_t Lat_sign = 0;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 Lat[Lat_sign] = uart_buffer[i];
+//                 i++;
+//                 Lat_sign++;
+//             }
+//             Lat[Lat_sign] = NULL;
+//             i++;
+//             if (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 N_OR_S = uart_buffer[i];
+//                 i++;
+//             }
+//             i++;
+//             int8_t Lon_sign = 0;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 Lon[Lon_sign] = uart_buffer[i];
+//                 i++;
+//                 Lon_sign++;
+//             }
+//             Lon[Lon_sign] = NULL;
+//             i++;
+//             if (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 W_OR_E = uart_buffer[i];
+//                 i++;
+//             }
+//             i++;
+//             int8_t Speed_sign = 0;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 Speed[Speed_sign] = uart_buffer[i];
+//                 i++;
+//                 Speed_sign++;
+//             }
+//             Speed[Speed_sign] = NULL;
+//             i++;
+//             int8_t Speed_raw_sign = 0;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 Speed_raw[Speed_raw_sign] = uart_buffer[i];
+//                 i++;
+//                 Speed_raw_sign++;
+//             }
+//             Speed_raw[Speed_raw_sign] = NULL;
+//             i++;
+//             int8_t utc_day_sign = 0;
+//             while (uart_buffer[i] != ',' && i < rec)
+//             {
+//                 utc_day[utc_day_sign] = uart_buffer[i];
+//                 i++;
+//                 utc_day_sign++;
+//             }
+//             utc_day[utc_day_sign] = NULL;
+//             // ESP_LOGI("Data", "bytes1: %s", &uart_buffer[7]);
+//             // ESP_LOGI("Data", "bytes2: %s", utc_time);
+//             // ESP_LOGI("Data", "Data_Status: %c", Data_Status);
+//             // ESP_LOGI("Data", "Lat: %s", Lat);
+//             // ESP_LOGI("Data", "N_OR_S: %c", N_OR_S);
+//             // ESP_LOGI("Data", "Lon: %s", Lon);
+//             // ESP_LOGI("Data", "W_OR_E: %c", W_OR_E);
+//             // ESP_LOGI("Data", "Speed: %s", Speed);
+//             // ESP_LOGI("Data", "Speed_raw: %s", Speed_raw);
+//             // ESP_LOGI("Data", "Utc_day: %s", utc_day);
+//             sdcard_GPStask(uart_buffer, (char *)utc_time, (char *)Lat, (char *)Lon, (char *)Speed,
+//                            (char *)Speed_raw, (char *)utc_day);
+//         }
+//         vTaskDelay(pdMS_TO_TICKS(50));
+//     }
+// }
 
 // int NUM1 = 0, NUM2 = 0;
-// // 中断函数
+// // // 中断函数
 // static void IRAM_ATTR gpio_isr_handler1(void *arg)
 // {
 //     NUM1++;
@@ -276,37 +285,58 @@ void GPS_Task(void *param)
 //     }
 // }
 
+// void SUADC_Task(void *param)
+// {
+//     susadc_basic_init(); // 初始化ADC
+
+//     while (1)
+//     {
+//         uint16_t raw = susadc_get_data_raw(1);
+//         // const char *adc_file = MOUNT_POINT "/adc.txt";
+//         // char ADCdata[20];
+//         // // sdcard_write_txt(adc_file, "UTC Time: ");
+//         // // sdcard_write_txt(adc_file, (char *)utc_time);
+//         // // sdcard_write_txt(adc_file, (char *)utc_day);
+//         // sdcard_write_txt(adc_file, "\n-----------------------------\n");
+//         // snprintf(ADCdata, sizeof(ADCdata), "\n%u", raw);
+//         // sdcard_write_txt(adc_file, ADCdata);
+//         // sdcard_write_txt(adc_file, "\n");
+//         ESP_LOGI("main", "Current raw: %d", raw);
+//         vTaskDelay(pdMS_TO_TICKS(1000));
+//     }
+// }
+
 // void AK09911C_Task(void *param)
 // {
 //     AK09911C_Init();
 //     AK09911C_config();
 //     ESP_LOGI("AK09911C", "Initialization complete");
-//     const char *AK09911C_file = MOUNT_POINT "/AK09911C.txt";
+//     // const char *AK09911C_file = MOUNT_POINT "/AK09911C.txt";
 //     uint8_t data;
 //     AK09911C_Read_word(AK09911C_ST1, &data);
-//     char buffer[32];
+//     // char buffer[32];
 //     ESP_LOGI("Data", "Data: %02X", data);
 //     while (1)
 //     {
 //         int16_t MagX, MagY, MagZ;
 //         AK09911C_Read_Ifo(&MagX, &MagY, &MagZ);
-//         sdcard_write_txt(AK09911C_file, "UTC Time: ");
-//         sdcard_write_txt(AK09911C_file, (char *)utc_time);
-//         sdcard_write_txt(AK09911C_file, (char *)utc_day);
-//         sdcard_write_txt(AK09911C_file, "\n-----------------------------\n");
-//         sdcard_write_txt(AK09911C_file, "MagX: ");
-//         sprintf(buffer, "%d", MagX);
-//         sdcard_write_txt(AK09911C_file, buffer);
-//         sdcard_write_txt(AK09911C_file, "\nMagY: ");
-//         sprintf(buffer, "%d", MagY);
-//         sdcard_write_txt(AK09911C_file, buffer);
-//         sdcard_write_txt(AK09911C_file, "\nMagZ: ");
-//         sprintf(buffer, "%d", MagZ);
-//         sdcard_write_txt(AK09911C_file, buffer);
-//         sdcard_write_txt(AK09911C_file, "\n-----------------------------\n");
-//         // ESP_LOGI("MagX", "MagX: %d", MagX);
-//         // ESP_LOGI("MagY", "MagY: %d", MagY);
-//         // ESP_LOGI("MagZ", "MagZ: %d", MagZ);
+//         // sdcard_write_txt(AK09911C_file, "UTC Time: ");
+//         // sdcard_write_txt(AK09911C_file, (char *)utc_time);
+//         // sdcard_write_txt(AK09911C_file, (char *)utc_day);
+//         // sdcard_write_txt(AK09911C_file, "\n-----------------------------\n");
+//         // sdcard_write_txt(AK09911C_file, "MagX: ");
+//         // sprintf(buffer, "%d", MagX);
+//         // sdcard_write_txt(AK09911C_file, buffer);
+//         // sdcard_write_txt(AK09911C_file, "\nMagY: ");
+//         // sprintf(buffer, "%d", MagY);
+//         // sdcard_write_txt(AK09911C_file, buffer);
+//         // sdcard_write_txt(AK09911C_file, "\nMagZ: ");
+//         // sprintf(buffer, "%d", MagZ);
+//         // sdcard_write_txt(AK09911C_file, buffer);
+//         // sdcard_write_txt(AK09911C_file, "\n-----------------------------\n");
+//         ESP_LOGI("MagX", "MagX: %d", MagX);
+//         ESP_LOGI("MagY", "MagY: %d", MagY);
+//         ESP_LOGI("MagZ", "MagZ: %d", MagZ);
 //         vTaskDelay(pdMS_TO_TICKS(50));
 //     }
 // }
@@ -321,14 +351,14 @@ void GPS_Task(void *param)
 //     {
 //         int16_t ANGLE = -1;
 //         ANGLE = AS5600_Read_Raw_Angle();
-//         sdcard_write_txt(AS5600_file, "UTC Time: ");
-//         sdcard_write_txt(AS5600_file, (char *)utc_time);
-//         sdcard_write_txt(AS5600_file, (char *)utc_day);
-//         sdcard_write_txt(AS5600_file, "\n-----------------------------\n");
-//         sdcard_write_txt(AS5600_file, "ANGLE: ");
-//         sprintf(buffer, "%d", ANGLE);
-//         sdcard_write_txt(AS5600_file, buffer);
-//         sdcard_write_txt(AS5600_file, "\n-----------------------------\n");
+//         // sdcard_write_txt(AS5600_file, "UTC Time: ");
+//         // sdcard_write_txt(AS5600_file, (char *)utc_time);
+//         // sdcard_write_txt(AS5600_file, (char *)utc_day);
+//         // sdcard_write_txt(AS5600_file, "\n-----------------------------\n");
+//         // sdcard_write_txt(AS5600_file, "ANGLE: ");
+//         // sprintf(buffer, "%d", ANGLE);
+//         // sdcard_write_txt(AS5600_file, buffer);
+//         // sdcard_write_txt(AS5600_file, "\n-----------------------------\n");
 //         ESP_LOGI("ANGLE", "ANGLE: %d", ANGLE);
 //         vTaskDelay(pdMS_TO_TICKS(50));
 //     }
@@ -369,8 +399,8 @@ void GPS_Task(void *param)
 //         //     sdcard_write_txt(MPU6050_file, buffer);
 //         //     sdcard_write_txt(MPU6050_file, "\n-----------------------------\n");
 
-//         sdcard_MPU6050task(&AccX, &AccY, &AccZ,
-//                            &GyroX, &GyroY, &GyroZ);
+//         // sdcard_MPU6050task(&AccX, &AccY, &AccZ,
+//         //                    &GyroX, &GyroY, &GyroZ);
 //         ESP_LOGI("AccX", "AccX: %d", AccX);
 //         ESP_LOGI("AccY", "AccY: %d", AccY);
 //         ESP_LOGI("AccZ", "AccZ: %d", AccZ);
@@ -448,6 +478,18 @@ void GPS_Task(void *param)
 
 void app_main(void)
 {
+    // adc_basic_init(); // 初始化ADC
+    // ESP_LOGI("main", "Current raw");
+    // CD74HC4067PWR_Init();
+    // CD74HC4067PWR_Channel_Select(1, 4);
+    // ESP_LOGI("main", "Current raw");
+
+    // while (1)
+    // {
+    //     uint16_t raw = adc_get_data_raw();
+    //     ESP_LOGI("main", "Current raw: %d", raw);
+    //     vTaskDelay(pdMS_TO_TICKS(100));
+    // }
     // hx711_init();
     // vTaskDelay(pdMS_TO_TICKS(200));
     // printf("HX711 init!\n");
@@ -459,13 +501,10 @@ void app_main(void)
     //     vTaskDelay(pdMS_TO_TICKS(100));
     // }
 
-    // i2c_bus_init(GPIO_NUM_8, GPIO_NUM_3);
-
     // ESP_LOGI("main", "App Main Start");
     // TWAI_Init();
     // while (1)
     // {
-    //     TWAI_Receive_Message();
 
     //     // uint32_t can_id = 0x0CFFC7EF;
     //     // uint8_t can_data[] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77};
@@ -473,23 +512,33 @@ void app_main(void)
 
     //     // TWAI_Send_Message(can_id, can_data, data_len);
     //     // ESP_LOGI("main", "%lu", can_id);
+    //     TWAI_Receive_Message();
     //     vTaskDelay(pdMS_TO_TICKS(100));
     // }
 
+    // IIC_Init(GPIO_NUM_17, GPIO_NUM_18);
+
     // 初始化任务
-    // xTaskCreatePinnedToCore(Init_task, "Inittask", 4096, NULL, 3, NULL, 1);
+    // xTaskCreatePinnedToCore(Init_task, "Inittask", 4096, NULL, 5, NULL, 1);
     //  sd卡任务
     // xTaskCreatePinnedToCore(Sdcardtask, "Sdcardtask", 4096, NULL, 3, NULL, 1);
-    //  ADC任务
-    //  xTaskCreatePinnedToCore(Adctask, "Adctask", 4096, NULL, 3, NULL, 1);
+    // ADC任务
+    // xTaskCreatePinnedToCore(Adctask, "Adctask", 4096, NULL, 3, NULL, 1);
     //  GPS解析代码
-    xTaskCreatePinnedToCore(GPS_Task, "GPS_Task", 4096, NULL, 3, NULL, 1);
+    // xTaskCreatePinnedToCore(GPS_Task, "GPS_Task", 4096, NULL, 3, NULL, 1);
     //  AK09911C测试代码
-    //  xTaskCreatePinnedToCore(AK09911C_Task, "AK09911C_Task", 4096, NULL, 3, NULL, 1);
+    // xTaskCreatePinnedToCore(AK09911C_Task, "AK09911C_Task", 4096, NULL, 3, NULL, 1);
     //  AS5600测试代码
-    //  xTaskCreatePinnedToCore(AS5600_Task, "AS5600_Task", 4096, NULL, 3, NULL, 1);
+    // xTaskCreatePinnedToCore(AS5600_Task, "AS5600_Task", 4096, NULL, 3, NULL, 1);
     //  MPU6050测试代码
     // xTaskCreatePinnedToCore(MPU6050_Task, "MPU6050_Task", 4096, NULL, 3, NULL, 1);
+    // xTaskCreatePinnedToCore(SUADC_Task, "SUADC_Task", 4096, NULL, 3, NULL, 1);
+
+    // while (1)
+    // {
+    //     ESP_LOGI("main", "App Main Running");
+    //     vTaskDelay(pdMS_TO_TICKS(1000));
+    // }
 
     // uart_init();
     // static uint8_t uart_buffer[1024];
@@ -515,7 +564,7 @@ void app_main(void)
     // }
 
     // gpio_config_t io_conf = {
-    //     .pin_bit_mask = (1ULL << GPIO_NUM_7 | 1ULL << GPIO_NUM_16 | 1ULL << GPIO_NUM_17 | 1ULL << GPIO_NUM_18),
+    //     .pin_bit_mask = (1ULL << GPIO_NUM_7 | 1ULL << GPIO_NUM_6),
     //     .mode = GPIO_MODE_OUTPUT,
     //     .pull_up_en = GPIO_PULLUP_DISABLE,
     //     .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -525,8 +574,8 @@ void app_main(void)
 
     // gpio_set_drive_capability(GPIO_NUM_17, GPIO_DRIVE_CAP_3);
 
-    // gpio_set_level(GPIO_NUM_7, 0);
-    // gpio_set_level(GPIO_NUM_16, 0);
+    // gpio_set_level(GPIO_NUM_7, 1);
+    // gpio_set_level(GPIO_NUM_6, 1);
     // gpio_set_level(GPIO_NUM_17, 1);
     // gpio_set_level(GPIO_NUM_18, 1);
 
