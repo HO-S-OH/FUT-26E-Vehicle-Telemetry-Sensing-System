@@ -6,36 +6,36 @@
 #include "esp_err.h"
 #include "esp_timer.h"
 
-// °´¼ü»Øµ÷º¯Êı
+// æŒ‰é”®å›è°ƒå‡½æ•°
 typedef void (*button_press_cb_t)(int gpio);
 
-// »ñÈ¡GPIOµçÆ½µÄ²Ù×÷»Øµ÷º¯Êı
+// è·å–GPIOç”µå¹³çš„æ“ä½œå›è°ƒå‡½æ•°
 typedef int (*button_getlevel_cb_t)(int gpio);
 
 typedef struct
 {
-    int gpio_num;                     // gpio±àºÅ
-    int active_level;                 // °´ÏÂµÄµçÆ½
-    int long_press_time;              // ³¤°´Ê±¼äms
-    button_press_cb_t short_press_cb; // ¶Ì°´»Øµ÷º¯Êı
-    button_press_cb_t long_press_cb;  // ³¤°´»Øµ÷º¯Êı
-    button_getlevel_cb_t getlevel_cb; // »ñÈ¡µçÆ½²Ù×÷
+    int gpio_num;                     // gpioç¼–å·
+    int active_level;                 // æŒ‰ä¸‹çš„ç”µå¹³
+    int long_press_time;              // é•¿æŒ‰æ—¶é—´ms
+    button_press_cb_t short_press_cb; // çŸ­æŒ‰å›è°ƒå‡½æ•°
+    button_press_cb_t long_press_cb;  // é•¿æŒ‰å›è°ƒå‡½æ•°
+    button_getlevel_cb_t getlevel_cb; // è·å–ç”µå¹³æ“ä½œ
 } button_config_t;
 
 typedef enum
 {
-    BUTTON_RELEASE,         // °´¼üËÉ¿ª
-    BUTTON_PRESS,           // °´¼üÏû¶¶(°´¼ü°´ÏÂ)
-    BUTTON_HOLD,            // °´¼ü°´×¡
-    BUTTON_LONG_PRESS_HOLD, // µÈ´ıËÉÊÖ
+    BUTTON_RELEASE,         // æŒ‰é”®æ¾å¼€
+    BUTTON_PRESS,           // æŒ‰é”®æ¶ˆæŠ–(æŒ‰é”®æŒ‰ä¸‹)
+    BUTTON_HOLD,            // æŒ‰é”®æŒ‰ä½
+    BUTTON_LONG_PRESS_HOLD, // ç­‰å¾…æ¾æ‰‹
 } BUTTON_STATE;
 
 typedef struct button_info
 {
-    button_config_t btn_cfg;  // °´¼üÅäÖÃ
-    BUTTON_STATE state;       // µ±Ç°°´¼ü×´Ì¬
-    int press_cnt;            // ¼ÆÊıÆ÷
-    struct button_info *next; // ÏÂÒ»¸ö°´¼ü²ÎÊı
+    button_config_t btn_cfg;  // æŒ‰é”®é…ç½®
+    BUTTON_STATE state;       // å½“å‰æŒ‰é”®çŠ¶æ€
+    int press_cnt;            // è®¡æ•°å™¨
+    struct button_info *next; // ä¸‹ä¸€ä¸ªæŒ‰é”®å‚æ•°
 } button_info_t;
 
 esp_err_t button_even_set(button_config_t *cfg);

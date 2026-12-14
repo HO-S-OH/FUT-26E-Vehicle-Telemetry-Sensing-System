@@ -3,23 +3,23 @@
 #include "esp_err.h"
 
 /**
- * ³õÊ¼»¯²¢Æô¶¯À¶ÑÀBLE
- * @param ÎŞ
- * @return ÊÇ·ñ³É¹¦
+ * åˆå§‹åŒ–å¹¶å¯åŠ¨è“ç‰™BLE
+ * @param æ— 
+ * @return æ˜¯å¦æˆåŠŸ
  */
 esp_err_t ble_cfg_net_init(void);
 
 /**
- * ÉèÖÃÌØÕ÷1µÄÖµ
- * @param value Öµ
- * @return ÎŞ
+ * è®¾ç½®ç‰¹å¾1çš„å€¼
+ * @param value å€¼
+ * @return æ— 
  */
 void ble_set_ch1_value(uint16_t value);
 
 /**
- * ÉèÖÃÌØÕ÷2µÄÖµ
- * @param value Öµ
- * @return ÎŞ
+ * è®¾ç½®ç‰¹å¾2çš„å€¼
+ * @param value å€¼
+ * @return æ— 
  */
 void ble_set_ch2_value(uint16_t value);
 

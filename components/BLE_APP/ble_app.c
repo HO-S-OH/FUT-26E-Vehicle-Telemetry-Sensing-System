@@ -20,7 +20,7 @@
 
 #define TAG "BLE_CFG"
 
-// Éè±¸Ãû³Æ
+// è®¾å¤‡åç§°
 #define BLE_DEVICE_NAME "ESP32-HOME"
 
 #define ESP_APP_ID 0x55
@@ -28,23 +28,23 @@
 #define SVC_IND_ID1 0
 #define SVC_IND_ID2 1
 
-// À¶ÑÀÄ£¿é
+// è“ç‰™æ¨¡å—
 enum
 {
-    // ·şÎñ1
+    // æœåŠ¡1
     SV1_IDX_SVC,
 
-    // ÌØÕ÷1
+    // ç‰¹å¾1
     SV1_CH1_IDX_CHAR,
     SV1_CH1_IDX_CHAR_VAL,
     SV1_CH1_IDX_CHAR_CFG,
 
-    // ÌØÕ÷2
+    // ç‰¹å¾2
     SV1_CH2_IDX_CHAR,
     SV1_CH2_IDX_CHAR_VAL,
     SV1_CH2_IDX_CHAR_CFG,
 
-    // ÌØÕ÷3
+    // ç‰¹å¾3
     SV1_CH3_IDX_CHAR,
     SV1_CH3_IDX_CHAR_VAL,
     SV1_CH3_IDX_CHAR_CFG,
@@ -54,15 +54,15 @@ enum
 
 // enum
 // {
-//     // ·şÎñ2
+//     // æœåŠ¡2
 //     SV2_IDX_SVC,
 
-//     // ÌØÕ÷1
+//     // ç‰¹å¾1
 //     SV2_CH1_IDX_CHAR,
 //     SV2_CH1_IDX_CHAR_VAL,
 //     SV2_CH1_IDX_CHAR_CFG,
 
-//     // ÌØÕ÷2
+//     // ç‰¹å¾2
 //     SV2_CH2_IDX_CHAR,
 //     SV2_CH2_IDX_CHAR_VAL,
 //     SV2_CH2_IDX_CHAR_CFG,
@@ -70,67 +70,67 @@ enum
 //     SV2_IDX_NB,
 // };
 
-static const uint16_t GATTS_SERVICE_UUID_TEST = 0x18FF; // ×Ô¶¨Òå·şÎñ1
-static const uint16_t GATTS_CHAR_UUID_CH1 = 0x2AFE;     // ÌØÕ÷1 UUID
-static const uint16_t GATTS_CHAR_UUID_CH2 = 0x2AFF;     // ÌØÕ÷2 UUID
-static const uint16_t GATTS_CHAR_UUID_CH3 = 0x2A6F;     // ÌØÕ÷3 UUID
+static const uint16_t GATTS_SERVICE_UUID_TEST = 0x18FF; // è‡ªå®šä¹‰æœåŠ¡1
+static const uint16_t GATTS_CHAR_UUID_CH1 = 0x2AFE;     // ç‰¹å¾1 UUID
+static const uint16_t GATTS_CHAR_UUID_CH2 = 0x2AFF;     // ç‰¹å¾2 UUID
+static const uint16_t GATTS_CHAR_UUID_CH3 = 0x2A6F;     // ç‰¹å¾3 UUID
 
-// static const uint16_t GATTS_SERVICE2_UUID_TEST = 0x18F3; // ×Ô¶¨Òå·şÎñ2
-// static const uint16_t GATTS_CHAR2_UUID_CH1 = 0x2AF1;     // ÌØÕ÷1 UUID
-// static const uint16_t GATTS_CHAR2_UUID_CH2 = 0x2AF2;     // ÌØÕ÷2 UUID
+// static const uint16_t GATTS_SERVICE2_UUID_TEST = 0x18F3; // è‡ªå®šä¹‰æœåŠ¡2
+// static const uint16_t GATTS_CHAR2_UUID_CH1 = 0x2AF1;     // ç‰¹å¾1 UUID
+// static const uint16_t GATTS_CHAR2_UUID_CH2 = 0x2AF2;     // ç‰¹å¾2 UUID
 
-// Ö÷Òª·şÎñÉùÃ÷UUID 0x2800
+// ä¸»è¦æœåŠ¡å£°æ˜UUID 0x2800
 static const uint16_t primary_service_uuid = ESP_GATT_UUID_PRI_SERVICE;
 
-// ´ÎÒª·şÎñÉùÃ÷UUID 0x2801
+// æ¬¡è¦æœåŠ¡å£°æ˜UUID 0x2801
 // static const uint16_t second_service_uuid          = ESP_GATT_UUID_SEC_SERVICE;
 
-// ÌØÕ÷ÉùÃ÷UUID 0x2803
+// ç‰¹å¾å£°æ˜UUID 0x2803
 static const uint16_t character_declaration_uuid = ESP_GATT_UUID_CHAR_DECLARE;
 
-// ÌØÕ÷ÃèÊöUUID 0x2902
+// ç‰¹å¾æè¿°UUID 0x2902
 static const uint16_t character_client_config_uuid = ESP_GATT_UUID_CHAR_CLIENT_CONFIG;
-// ¶ÁÈ¨ÏŞ
+// è¯»æƒé™
 // static const uint8_t char_prop_read                =  ESP_GATT_CHAR_PROP_BIT_READ;
-// Ğ´È¨ÏŞ
+// å†™æƒé™
 // static const uint8_t char_prop_write               = ESP_GATT_CHAR_PROP_BIT_WRITE;
-// ¶ÁĞ´¡¢Í¨ÖªÈ¨ÏŞ
+// è¯»å†™ã€é€šçŸ¥æƒé™
 static const uint8_t char_prop_read_write_notify = ESP_GATT_CHAR_PROP_BIT_WRITE | ESP_GATT_CHAR_PROP_BIT_READ | ESP_GATT_CHAR_PROP_BIT_NOTIFY;
-// ¶Á¡¢Í¨ÖªÈ¨ÏŞ
+// è¯»ã€é€šçŸ¥æƒé™
 static const uint8_t char_prop_read_notify = ESP_GATT_CHAR_PROP_BIT_READ | ESP_GATT_CHAR_PROP_BIT_NOTIFY;
-// ÌØÕ÷1¿Í»§¶ËÌØÕ÷ÅäÖÃ
+// ç‰¹å¾1å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 static uint8_t sv1_ch1_client_cfg[2] = {0x00, 0x00};
-// ÌØÕ÷2¿Í»§¶ËÌØÕ÷ÅäÖÃ
+// ç‰¹å¾2å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 static uint8_t sv1_ch2_client_cfg[2] = {0x00, 0x00};
-// ÌØÕ÷3¿Í»§¶ËÌØÕ÷ÅäÖÃ
+// ç‰¹å¾3å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 static uint8_t sv1_ch3_client_cfg[2] = {0x00, 0x00};
 
-// // ÌØÕ÷1¿Í»§¶ËÌØÕ÷ÅäÖÃ
+// // ç‰¹å¾1å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 // static uint8_t sv2_ch1_client_cfg[2] = {0x00, 0x00};
-// // ÌØÕ÷2¿Í»§¶ËÌØÕ÷ÅäÖÃ
+// // ç‰¹å¾2å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 // static uint8_t sv2_ch2_client_cfg[2] = {0x00, 0x00};
 
-// gattµÄ·ÃÎÊ½Ó¿Ú£¬Ò»¸öProfile£¨APP£©¶ÔÓ¦1¸ö
+// gattçš„è®¿é—®æ¥å£ï¼Œä¸€ä¸ªProfileï¼ˆAPPï¼‰å¯¹åº”1ä¸ª
 static uint16_t gl_gatts_if = ESP_GATT_IF_NONE;
-// Á¬½ÓID£¬Á¬½Ó³É¹¦ºó
+// è¿æ¥IDï¼Œè¿æ¥æˆåŠŸå
 static uint16_t gl_conn_id = 0xFFFF;
 
-// char1µÄÖµ
+// char1çš„å€¼
 static char sv1_char1_value[2] = {0x00, 0x16};
-// char2µÄÖµ
+// char2çš„å€¼
 static char sv1_char2_value[2] = {0x00, 0x25};
-// char3µÄÖµ
+// char3çš„å€¼
 static char sv1_char3_value[1] = {0x00};
 
-// // char1µÄÖµ
+// // char1çš„å€¼
 // static char sv2_char1_value[2] = {0x00, 0xAA};
-// // char2µÄÖµ
+// // char2çš„å€¼
 // static char sv2_char2_value[2] = {0x00, 0xEE};
 
-// attµÄhandle±í
+// attçš„handleè¡¨
 uint16_t sv1_handle_table[SV1_IDX_NB];
 
-// // attµÄhandle±í
+// // attçš„handleè¡¨
 // uint16_t sv2_handle_table[SV2_IDX_NB];
 
 static uint8_t adv_config_done = 0;
@@ -138,90 +138,90 @@ static uint8_t adv_config_done = 0;
 #define ADV_CONFIG_FLAG (1 << 0)
 #define SCAN_RSP_CONFIG_FLAG (1 << 1)
 
-// ¹ã²¥²ÎÊı
+// å¹¿æ’­å‚æ•°
 static esp_ble_adv_params_t adv_params = {
-    .adv_int_min = 0x20,                                    // ×îĞ¡¹ã²¥¼ä¸ô£¬µ¥Î»:0.625ms
-    .adv_int_max = 0x40,                                    // ×î´ó¹ã²¥¼ä¸ô£¬µ¥Î»:0.625ms
-    .adv_type = ADV_TYPE_IND,                               // ¹ã²¥ÀàĞÍ(¿ÉÁ¬½ÓµÄ·Ç¶¨Ïò¹ã²¥)
-    .own_addr_type = BLE_ADDR_TYPE_PUBLIC,                  // Ê¹ÓÃ¹Ì¶¨µØÖ·¹ã²¥
-    .channel_map = ADV_CHNL_ALL,                            // ÔÚ37¡¢38¡¢39ĞÅµÀ½øĞĞ¹ã²¥
-    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY, // ¹ã²¥¹ıÂË²ßÂÔ£¨½ÓÊÕÈÎºÎscanºÍÈÎºÎÁ¬½Ó£©
+    .adv_int_min = 0x20,                                    // æœ€å°å¹¿æ’­é—´éš”ï¼Œå•ä½:0.625ms
+    .adv_int_max = 0x40,                                    // æœ€å¤§å¹¿æ’­é—´éš”ï¼Œå•ä½:0.625ms
+    .adv_type = ADV_TYPE_IND,                               // å¹¿æ’­ç±»å‹(å¯è¿æ¥çš„éå®šå‘å¹¿æ’­)
+    .own_addr_type = BLE_ADDR_TYPE_PUBLIC,                  // ä½¿ç”¨å›ºå®šåœ°å€å¹¿æ’­
+    .channel_map = ADV_CHNL_ALL,                            // åœ¨37ã€38ã€39ä¿¡é“è¿›è¡Œå¹¿æ’­
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY, // å¹¿æ’­è¿‡æ»¤ç­–ç•¥ï¼ˆæ¥æ”¶ä»»ä½•scanå’Œä»»ä½•è¿æ¥ï¼‰
 };
 
-// gattÃèÊö±í
+// gattæè¿°è¡¨
 static const esp_gatts_attr_db_t gatt1_db[SV1_IDX_NB] =
     {
-        // ·şÎñÉùÃ÷
+        // æœåŠ¡å£°æ˜
         [SV1_IDX_SVC] =
             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&primary_service_uuid, ESP_GATT_PERM_READ, sizeof(uint16_t), sizeof(GATTS_SERVICE_UUID_TEST), (uint8_t *)&GATTS_SERVICE_UUID_TEST}},
 
-        // ÌØÕ÷1
-        // ÌØÕ÷ÉùÃ÷
+        // ç‰¹å¾1
+        // ç‰¹å¾å£°æ˜
         [SV1_CH1_IDX_CHAR] =
-            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_write_notify}}, // ÌØÕ÷Öµ1ÔÊĞí¶ÁĞ´ºÍÍ¨Öª
-                                                                                                                                                                                             // ÌØÕ÷Öµ
+            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_write_notify}}, // ç‰¹å¾å€¼1å…è®¸è¯»å†™å’Œé€šçŸ¥
+                                                                                                                                                                                             // ç‰¹å¾å€¼
         [SV1_CH1_IDX_CHAR_VAL] =
             {{ESP_GATT_RSP_BY_APP}, {ESP_UUID_LEN_16, (uint8_t *)&GATTS_CHAR_UUID_CH1, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(sv1_char1_value), sizeof(sv1_char1_value), (uint8_t *)sv1_char1_value}},
-        // ÌØÕ÷ÃèÊö->¿Í»§¶ËÌØÕ÷ÅäÖÃ
+        // ç‰¹å¾æè¿°->å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
         [SV1_CH1_IDX_CHAR_CFG] =
             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(uint16_t), sizeof(sv1_ch1_client_cfg), (uint8_t *)sv1_ch1_client_cfg}},
 
-        // ÌØÕ÷2
-        // ÌØÕ÷ÉùÃ÷
+        // ç‰¹å¾2
+        // ç‰¹å¾å£°æ˜
         [SV1_CH2_IDX_CHAR] =
-            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_notify}}, // ÌØÕ÷Öµ2Ö»ÔÊĞí¶ÁºÍÍ¨Öª
+            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_notify}}, // ç‰¹å¾å€¼2åªå…è®¸è¯»å’Œé€šçŸ¥
 
-        // ÌØÕ÷Öµ
+        // ç‰¹å¾å€¼
         [SV1_CH2_IDX_CHAR_VAL] =
             {{ESP_GATT_RSP_BY_APP}, {ESP_UUID_LEN_16, (uint8_t *)&GATTS_CHAR_UUID_CH2, ESP_GATT_PERM_READ, sizeof(sv1_char2_value), sizeof(sv1_char2_value), (uint8_t *)sv1_char2_value}},
 
-        // ÌØÕ÷ÃèÊö->¿Í»§¶ËÌØÕ÷ÅäÖÃ
+        // ç‰¹å¾æè¿°->å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
         [SV1_CH2_IDX_CHAR_CFG] =
             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(uint16_t), sizeof(sv1_ch2_client_cfg), (uint8_t *)&sv1_ch2_client_cfg}},
 
-        // ÌØÕ÷3
-        // ÌØÕ÷ÉùÃ÷
+        // ç‰¹å¾3
+        // ç‰¹å¾å£°æ˜
         [SV1_CH3_IDX_CHAR] =
-            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_write_notify}}, // ÌØÕ÷Öµ2Ö»ÔÊĞí¶ÁºÍÍ¨Öª
+            {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_write_notify}}, // ç‰¹å¾å€¼2åªå…è®¸è¯»å’Œé€šçŸ¥
 
-        // ÌØÕ÷Öµ
+        // ç‰¹å¾å€¼
         [SV1_CH3_IDX_CHAR_VAL] =
             {{ESP_GATT_RSP_BY_APP}, {ESP_UUID_LEN_16, (uint8_t *)&GATTS_CHAR_UUID_CH3, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(sv1_char3_value), sizeof(sv1_char3_value), (uint8_t *)sv1_char3_value}},
 
-        // ÌØÕ÷ÃèÊö->¿Í»§¶ËÌØÕ÷ÅäÖÃ
+        // ç‰¹å¾æè¿°->å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
         [SV1_CH3_IDX_CHAR_CFG] =
             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(uint16_t), sizeof(sv1_ch3_client_cfg), (uint8_t *)&sv1_ch3_client_cfg}},
 
 };
 
-// // gattÃèÊö±í
+// // gattæè¿°è¡¨
 // static const esp_gatts_attr_db_t gatt2_db[SV1_IDX_NB] =
 //     {
-//         // ·şÎñ2ÉùÃ÷
+//         // æœåŠ¡2å£°æ˜
 //         [SV2_IDX_SVC] =
 //             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&primary_service_uuid, ESP_GATT_PERM_READ, sizeof(uint16_t), sizeof(GATTS_SERVICE2_UUID_TEST), (uint8_t *)&GATTS_SERVICE2_UUID_TEST}},
 
-//         // ÌØÕ÷1
-//         // ÌØÕ÷ÉùÃ÷
+//         // ç‰¹å¾1
+//         // ç‰¹å¾å£°æ˜
 //         [SV2_CH1_IDX_CHAR] =
 //             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_notify}},
-//         // ÌØÕ÷Öµ
+//         // ç‰¹å¾å€¼
 //         [SV2_CH1_IDX_CHAR_VAL] =
 //             {{ESP_GATT_RSP_BY_APP}, {ESP_UUID_LEN_16, (uint8_t *)&GATTS_CHAR2_UUID_CH1, ESP_GATT_PERM_READ, sizeof(sv2_char1_value), sizeof(sv2_char1_value), (uint8_t *)sv2_char1_value}},
-//         // ÌØÕ÷ÃèÊö->¿Í»§¶ËÌØÕ÷ÅäÖÃ
+//         // ç‰¹å¾æè¿°->å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 //         [SV2_CH1_IDX_CHAR_CFG] =
 //             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(uint16_t), sizeof(sv2_ch1_client_cfg), (uint8_t *)sv2_ch1_client_cfg}},
 
-//         // ÌØÕ÷2
-//         // ÌØÕ÷ÉùÃ÷
+//         // ç‰¹å¾2
+//         // ç‰¹å¾å£°æ˜
 //         [SV2_CH2_IDX_CHAR] =
 //             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_declaration_uuid, ESP_GATT_PERM_READ, sizeof(uint8_t), sizeof(uint8_t), (uint8_t *)&char_prop_read_write_notify}},
 
-//         // ÌØÕ÷Öµ
+//         // ç‰¹å¾å€¼
 //         [SV2_CH2_IDX_CHAR_VAL] =
 //             {{ESP_GATT_RSP_BY_APP}, {ESP_UUID_LEN_16, (uint8_t *)&GATTS_CHAR2_UUID_CH2, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(sv2_char2_value), sizeof(sv2_char2_value), (uint8_t *)sv2_char2_value}},
 
-//         // ÌØÕ÷ÃèÊö->¿Í»§¶ËÌØÕ÷ÅäÖÃ
+//         // ç‰¹å¾æè¿°->å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
 //         [SV2_CH2_IDX_CHAR_CFG] =
 //             {{ESP_GATT_AUTO_RSP}, {ESP_UUID_LEN_16, (uint8_t *)&character_client_config_uuid, ESP_GATT_PERM_READ | ESP_GATT_PERM_WRITE, sizeof(uint16_t), sizeof(sv2_ch2_client_cfg), (uint8_t *)&sv2_ch2_client_cfg}},
 
@@ -252,23 +252,23 @@ static uint8_t adv_service_uuid16[] = {
 
 // The length of adv data must be less than 31 bytes
 // static uint8_t test_manufacturer[TEST_MANUFACTURER_DATA_LEN] =  {0x12, 0x23, 0x45, 0x56};
-// adv data¹ã²¥Êı¾İ
+// adv dataå¹¿æ’­æ•°æ®
 static esp_ble_adv_data_t adv_data = {
-    .set_scan_rsp = false,                                                // ´Ë¹ã²¥Êı¾İÊÇ·ñÉ¨Ãè»Ø¸´
-    .include_name = true,                                                 // ÊÇ·ñ°üº¬Ãû×Ö
-    .include_txpower = false,                                             // ÊÇ·ñ°üº¬·¢Éä¹¦ÂÊ
-    .min_interval = 0x0006,                                               // ×îĞ¡Á¬½Ó¼ä¸ô µ¥Î»1.25ms
-    .max_interval = 0x0010,                                               // ×î´óÁ¬½Ó¼ä¸ô µ¥Î»1.25ms
+    .set_scan_rsp = false,                                                // æ­¤å¹¿æ’­æ•°æ®æ˜¯å¦æ‰«æå›å¤
+    .include_name = true,                                                 // æ˜¯å¦åŒ…å«åå­—
+    .include_txpower = false,                                             // æ˜¯å¦åŒ…å«å‘å°„åŠŸç‡
+    .min_interval = 0x0006,                                               // æœ€å°è¿æ¥é—´éš” å•ä½1.25ms
+    .max_interval = 0x0010,                                               // æœ€å¤§è¿æ¥é—´éš” å•ä½1.25ms
     .appearance = 0x00,                                                   // apperance
-    .manufacturer_len = 0,                                                // ³§ÉÌĞÅÏ¢³¤¶È
-    .p_manufacturer_data = NULL,                                          // ³§ÉÌĞÅÏ¢
-    .service_data_len = 0,                                                // ·şÎñÊı¾İ³¤¶È
-    .p_service_data = NULL,                                               // ·şÎñÊı¾İ
-    .service_uuid_len = sizeof(adv_service_uuid16),                       // ·şÎñUUID³¤¶È
-    .p_service_uuid = adv_service_uuid16,                                 // ·şÎñUUID
-    .flag = (ESP_BLE_ADV_FLAG_GEN_DISC | ESP_BLE_ADV_FLAG_BREDR_NOT_SPT), // ÆÕÍ¨·¢ÏÖÄ£Ê½|²»Ö§³ÖEDR¾­µäÀ¶ÑÀ
+    .manufacturer_len = 0,                                                // å‚å•†ä¿¡æ¯é•¿åº¦
+    .p_manufacturer_data = NULL,                                          // å‚å•†ä¿¡æ¯
+    .service_data_len = 0,                                                // æœåŠ¡æ•°æ®é•¿åº¦
+    .p_service_data = NULL,                                               // æœåŠ¡æ•°æ®
+    .service_uuid_len = sizeof(adv_service_uuid16),                       // æœåŠ¡UUIDé•¿åº¦
+    .p_service_uuid = adv_service_uuid16,                                 // æœåŠ¡UUID
+    .flag = (ESP_BLE_ADV_FLAG_GEN_DISC | ESP_BLE_ADV_FLAG_BREDR_NOT_SPT), // æ™®é€šå‘ç°æ¨¡å¼|ä¸æ”¯æŒEDRç»å…¸è“ç‰™
 };
-// É¨Ãè»Ø¸´Êı¾İ£¬ÓÃÓÚÖ÷»úÔÚÖ÷¶¯É¨ÃèÊ±£¬ÏòÉè±¸·¢ÆğÉ¨ÃèÇëÇó£¬Éè±¸ĞèÒª»Ø¸´µÄÄÚÈİ
+// æ‰«æå›å¤æ•°æ®ï¼Œç”¨äºä¸»æœºåœ¨ä¸»åŠ¨æ‰«ææ—¶ï¼Œå‘è®¾å¤‡å‘èµ·æ‰«æè¯·æ±‚ï¼Œè®¾å¤‡éœ€è¦å›å¤çš„å†…å®¹
 static esp_ble_adv_data_t scan_rsp_data = {
     .set_scan_rsp = true,
     .include_name = true,
@@ -286,45 +286,45 @@ static esp_ble_adv_data_t scan_rsp_data = {
 };
 
 /**
- * gattÊÂ¼ş»Øµ÷º¯Êı
- * @param event ÊÂ¼şID
- * @param gatts_if gatt½Ó¿Ú£¬Ò»¸öprofile¶ÔÓ¦Ò»¸ö
- * @param param ÊÂ¼ş²ÎÊı
- * @return ÎŞ
+ * gattäº‹ä»¶å›è°ƒå‡½æ•°
+ * @param event äº‹ä»¶ID
+ * @param gatts_if gattæ¥å£ï¼Œä¸€ä¸ªprofileå¯¹åº”ä¸€ä¸ª
+ * @param param äº‹ä»¶å‚æ•°
+ * @return æ— 
  */
 static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_if, esp_ble_gatts_cb_param_t *param)
 {
     switch (event)
     {
-    case ESP_GATTS_REG_EVT: // ¿ÉÒÔÈÏÎªÊÇÒ»¸öProfile GATTSÆô¶¯Ê±»á½øÈë´ËÊÂ¼ş
+    case ESP_GATTS_REG_EVT: // å¯ä»¥è®¤ä¸ºæ˜¯ä¸€ä¸ªProfile GATTSå¯åŠ¨æ—¶ä¼šè¿›å…¥æ­¤äº‹ä»¶
     {
-        // ÉèÖÃ¹ã²¥Ãû³Æ
+        // è®¾ç½®å¹¿æ’­åç§°
         esp_err_t set_dev_name_ret = esp_ble_gap_set_device_name(BLE_DEVICE_NAME);
         if (set_dev_name_ret)
         {
             ESP_LOGE(TAG, "set device name failed, error code = %x", set_dev_name_ret);
         }
-        // ÉèÖÃ¹ã²¥Êı¾İ
+        // è®¾ç½®å¹¿æ’­æ•°æ®
         esp_err_t ret = esp_ble_gap_config_adv_data(&adv_data);
         if (ret)
         {
             ESP_LOGE(TAG, "config adv data failed, error code = %x", ret);
         }
         adv_config_done |= ADV_CONFIG_FLAG;
-        // ÉèÖÃÉ¨Ãè»Ø¸´²ÎÊı
+        // è®¾ç½®æ‰«æå›å¤å‚æ•°
         ret = esp_ble_gap_config_adv_data(&scan_rsp_data);
         if (ret)
         {
             ESP_LOGE(TAG, "config scan response data failed, error code = %x", ret);
         }
         adv_config_done |= SCAN_RSP_CONFIG_FLAG;
-        // ×¢²áattr±í1
+        // æ³¨å†Œattrè¡¨1
         esp_err_t create_attr_ret = esp_ble_gatts_create_attr_tab(gatt1_db, gatts_if, SV1_IDX_NB, SVC_IND_ID1);
         if (create_attr_ret)
         {
             ESP_LOGE(TAG, "create attr1 table failed, error code = %x", create_attr_ret);
         }
-        //// ×¢²áattr±í2
+        //// æ³¨å†Œattrè¡¨2
         // create_attr_ret = esp_ble_gatts_create_attr_tab(gatt2_db, gatts_if, SV2_IDX_NB, SVC_IND_ID2);
         // if (create_attr_ret)
         // {
@@ -337,7 +337,7 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
         }
     }
     break;
-    case ESP_GATTS_READ_EVT: // ÊÕµ½¿Í»§¶ËµÄ¶ÁÈ¡ÊÂ¼ş
+    case ESP_GATTS_READ_EVT: // æ”¶åˆ°å®¢æˆ·ç«¯çš„è¯»å–äº‹ä»¶
     {
         ESP_LOGI(TAG, "ESP_GATTS_READ_EVT");
         esp_gatt_rsp_t rsp;
@@ -366,28 +366,28 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
         esp_ble_gatts_send_response(gatts_if, param->read.conn_id, param->read.trans_id, ESP_GATT_OK, &rsp);
         break;
     }
-    case ESP_GATTS_WRITE_EVT: // ÊÕµ½¿Í»§¶ËµÄĞ´ÊÂ¼ş
+    case ESP_GATTS_WRITE_EVT: // æ”¶åˆ°å®¢æˆ·ç«¯çš„å†™äº‹ä»¶
         if (!param->write.is_prep)
         {
             // the data length of gattc write  must be less than GATTS_DEMO_CHAR_VAL_LEN_MAX.
             ESP_LOGI(TAG, "GATT_WRITE_EVT, handle = %d, value len = %d, value :", param->write.handle, param->write.len);
             esp_log_buffer_hex(TAG, param->write.value, param->write.len);
-            if (param->write.handle == sv1_handle_table[SV1_CH1_IDX_CHAR_CFG]) // ÌØÕ÷1¿Í»§¶ËÌØÕ÷ÅäÖÃ
+            if (param->write.handle == sv1_handle_table[SV1_CH1_IDX_CHAR_CFG]) // ç‰¹å¾1å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
             {
                 sv1_ch1_client_cfg[0] = param->write.value[0];
                 sv1_ch1_client_cfg[1] = param->write.value[1];
             }
-            else if (param->write.handle == sv1_handle_table[SV1_CH2_IDX_CHAR_CFG]) // ÌØÕ÷2¿Í»§¶ËÌØÕ÷ÅäÖÃ
+            else if (param->write.handle == sv1_handle_table[SV1_CH2_IDX_CHAR_CFG]) // ç‰¹å¾2å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
             {
                 sv1_ch2_client_cfg[0] = param->write.value[0];
                 sv1_ch2_client_cfg[1] = param->write.value[1];
             }
-            else if (param->write.handle == sv1_handle_table[SV1_CH3_IDX_CHAR_CFG]) // ÌØÕ÷3¿Í»§¶ËÌØÕ÷ÅäÖÃ
+            else if (param->write.handle == sv1_handle_table[SV1_CH3_IDX_CHAR_CFG]) // ç‰¹å¾3å®¢æˆ·ç«¯ç‰¹å¾é…ç½®
             {
                 sv1_ch3_client_cfg[0] = param->write.value[0];
                 sv1_ch3_client_cfg[1] = param->write.value[1];
             }
-            else if (param->write.handle == sv1_handle_table[SV1_CH3_IDX_CHAR_VAL]) // ÌØÕ÷1µÄÖµ
+            else if (param->write.handle == sv1_handle_table[SV1_CH3_IDX_CHAR_VAL]) // ç‰¹å¾1çš„å€¼
             {
                 // sv1_char2_value[0] = param->write.value[0];
                 // sv1_char2_value[1] = param->write.value[1];
@@ -415,26 +415,26 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
     case ESP_GATTS_START_EVT:
         ESP_LOGI(TAG, "SERVICE_START_EVT, status %d, service_handle %d", param->start.status, param->start.service_handle);
         break;
-    case ESP_GATTS_CONNECT_EVT: // ÊÕµ½Á¬½ÓÊÂ¼ş
+    case ESP_GATTS_CONNECT_EVT: // æ”¶åˆ°è¿æ¥äº‹ä»¶
         ESP_LOGI(TAG, "ESP_GATTS_CONNECT_EVT, conn_id = %d", param->connect.conn_id);
         esp_log_buffer_hex(TAG, param->connect.remote_bda, 6);
         esp_ble_conn_update_params_t conn_params = {0};
         memcpy(conn_params.bda, param->connect.remote_bda, sizeof(esp_bd_addr_t));
         /* For the iOS system, please refer to Apple official documents about the BLE connection parameters restrictions. */
-        conn_params.latency = 0;    // ´Ó»úÑÓ³Ù
-        conn_params.max_int = 0x20; // ×î´óÁ¬½Ó¼ä¸ô = 0x20*1.25ms = 40ms
-        conn_params.min_int = 0x10; // ×îĞ¡Á¬½Ó¼ä¸ô = 0x10*1.25ms = 20ms
-        conn_params.timeout = 400;  // ¼à¿Ø³¬Ê± = 400*10ms = 4000ms
+        conn_params.latency = 0;    // ä»æœºå»¶è¿Ÿ
+        conn_params.max_int = 0x20; // æœ€å¤§è¿æ¥é—´éš” = 0x20*1.25ms = 40ms
+        conn_params.min_int = 0x10; // æœ€å°è¿æ¥é—´éš” = 0x10*1.25ms = 20ms
+        conn_params.timeout = 400;  // ç›‘æ§è¶…æ—¶ = 400*10ms = 4000ms
         // start sent the update connection parameters to the peer device.
         esp_ble_gap_update_conn_params(&conn_params);
         gl_conn_id = param->connect.conn_id;
         break;
-    case ESP_GATTS_DISCONNECT_EVT: // ÊÕµ½¶Ï¿ªÁ¬½ÓÊÂ¼ş
+    case ESP_GATTS_DISCONNECT_EVT: // æ”¶åˆ°æ–­å¼€è¿æ¥äº‹ä»¶
         ESP_LOGI(TAG, "ESP_GATTS_DISCONNECT_EVT, reason = 0x%x", param->disconnect.reason);
         esp_ble_gap_start_advertising(&adv_params);
         gl_conn_id = 0xFFFF;
         break;
-    case ESP_GATTS_CREAT_ATTR_TAB_EVT: // ×¢²áATTR±í³É¹¦ÊÂ¼ş
+    case ESP_GATTS_CREAT_ATTR_TAB_EVT: // æ³¨å†ŒATTRè¡¨æˆåŠŸäº‹ä»¶
         if (param->add_attr_tab.status != ESP_GATT_OK)
         {
             ESP_LOGE(TAG, "create attribute table failed, svc id = %d,error code=0x%x", param->add_attr_tab.svc_inst_id, param->add_attr_tab.status);
@@ -483,30 +483,30 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
 }
 
 /**
- * gapÊÂ¼ş»Øµ÷º¯Êı
- * @param event ÊÂ¼şID
- * @param param ÊÂ¼ş²ÎÊı
- * @return ÎŞ
+ * gapäº‹ä»¶å›è°ƒå‡½æ•°
+ * @param event äº‹ä»¶ID
+ * @param param äº‹ä»¶å‚æ•°
+ * @return æ— 
  */
 static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param)
 {
     switch (event)
     {
-    case ESP_GAP_BLE_ADV_DATA_SET_COMPLETE_EVT: // ÉèÖÃ¹ã²¥Êı¾İ³É¹¦ÊÂ¼ş
+    case ESP_GAP_BLE_ADV_DATA_SET_COMPLETE_EVT: // è®¾ç½®å¹¿æ’­æ•°æ®æˆåŠŸäº‹ä»¶
         adv_config_done &= (~ADV_CONFIG_FLAG);
         if (adv_config_done == 0)
         {
             esp_ble_gap_start_advertising(&adv_params);
         }
         break;
-    case ESP_GAP_BLE_SCAN_RSP_DATA_SET_COMPLETE_EVT: // ÉèÖÃÉ¨Ãè»Ø¸´Êı¾İ³É¹¦ÊÂ¼ş
+    case ESP_GAP_BLE_SCAN_RSP_DATA_SET_COMPLETE_EVT: // è®¾ç½®æ‰«æå›å¤æ•°æ®æˆåŠŸäº‹ä»¶
         adv_config_done &= (~SCAN_RSP_CONFIG_FLAG);
         if (adv_config_done == 0)
         {
             esp_ble_gap_start_advertising(&adv_params);
         }
         break;
-    case ESP_GAP_BLE_ADV_START_COMPLETE_EVT: // Æô¶¯¹ã²¥³É¹¦ÊÂ¼ş
+    case ESP_GAP_BLE_ADV_START_COMPLETE_EVT: // å¯åŠ¨å¹¿æ’­æˆåŠŸäº‹ä»¶
         /* advertising start complete event to indicate advertising start successfully or failed */
         if (param->adv_start_cmpl.status != ESP_BT_STATUS_SUCCESS)
         {
@@ -517,7 +517,7 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param
             ESP_LOGI(TAG, "advertising start successfully");
         }
         break;
-    case ESP_GAP_BLE_ADV_STOP_COMPLETE_EVT: // Í£Ö¹¹ã²¥³É¹¦ÊÂ¼ş
+    case ESP_GAP_BLE_ADV_STOP_COMPLETE_EVT: // åœæ­¢å¹¿æ’­æˆåŠŸäº‹ä»¶
         if (param->adv_stop_cmpl.status != ESP_BT_STATUS_SUCCESS)
         {
             ESP_LOGE(TAG, "Advertising stop failed");
@@ -527,7 +527,7 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param
             ESP_LOGI(TAG, "Stop adv successfully\n");
         }
         break;
-    case ESP_GAP_BLE_UPDATE_CONN_PARAMS_EVT: // ¸üĞÂÁ¬½Ó²ÎÊı³É¹¦ÊÂ¼ş
+    case ESP_GAP_BLE_UPDATE_CONN_PARAMS_EVT: // æ›´æ–°è¿æ¥å‚æ•°æˆåŠŸäº‹ä»¶
         ESP_LOGI(TAG, "update connection params status = %d, min_int = %d, max_int = %d,conn_int = %d,latency = %d, timeout = %d",
                  param->update_conn_params.status,
                  param->update_conn_params.min_int,
@@ -542,9 +542,9 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param
 }
 
 /**
- * ³õÊ¼»¯²¢Æô¶¯À¶ÑÀBLE
- * @param ÎŞ
- * @return ÊÇ·ñ³É¹¦
+ * åˆå§‹åŒ–å¹¶å¯åŠ¨è“ç‰™BLE
+ * @param æ— 
+ * @return æ˜¯å¦æˆåŠŸ
  */
 esp_err_t ble_cfg_net_init(void)
 {
@@ -558,38 +558,38 @@ esp_err_t ble_cfg_net_init(void)
     ESP_ERROR_CHECK(esp_bluedroid_enable());
     ESP_ERROR_CHECK(esp_ble_gatts_register_callback(gatts_profile_event_handler));
     ESP_ERROR_CHECK(esp_ble_gap_register_callback(gap_event_handler));
-    ESP_ERROR_CHECK(esp_ble_gatts_app_register(ESP_APP_ID)); // Ò»¸öAPP¶ÔÓ¦Ò»·İProfile
+    ESP_ERROR_CHECK(esp_ble_gatts_app_register(ESP_APP_ID)); // ä¸€ä¸ªAPPå¯¹åº”ä¸€ä»½Profile
     ESP_ERROR_CHECK(esp_ble_gatt_set_local_mtu(500));
     return ESP_OK;
 }
 
 /**
- * ÉèÖÃÌØÕ÷1µÄÖµ
- * @param value Öµ
- * @return ÎŞ
+ * è®¾ç½®ç‰¹å¾1çš„å€¼
+ * @param value å€¼
+ * @return æ— 
  */
 void ble_set_ch1_value(uint16_t value)
 {
-    sv1_char2_value[0] = value & 0xff;
-    sv1_char2_value[1] = value >> 8;
-    // ÅĞ¶ÏÁ¬½ÓÊÇ·ñÓĞĞ§£¬ÒÔ¼°¿Í»§¶ËÌØÕ÷ÅäÖÃÊÇ·ñ²»Îª0
+    sv1_char1_value[0] = value & 0xff;
+    sv1_char1_value[1] = value >> 8;
+    // åˆ¤æ–­è¿æ¥æ˜¯å¦æœ‰æ•ˆï¼Œä»¥åŠå®¢æˆ·ç«¯ç‰¹å¾é…ç½®æ˜¯å¦ä¸ä¸º0
     if (gl_conn_id != 0xFFFF && (sv1_ch1_client_cfg[0] | sv1_ch1_client_cfg[1]))
     {
-        esp_ble_gatts_set_attr_value(sv1_handle_table[SV1_CH1_IDX_CHAR_VAL], 2, (const uint8_t *)&sv1_char2_value);
-        esp_ble_gatts_send_indicate(gl_gatts_if, gl_conn_id, sv1_handle_table[SV1_CH1_IDX_CHAR_VAL], 2, (uint8_t *)&sv1_char2_value, false);
+        esp_ble_gatts_set_attr_value(sv1_handle_table[SV1_CH1_IDX_CHAR_VAL], 2, (const uint8_t *)sv1_char1_value);
+        esp_ble_gatts_send_indicate(gl_gatts_if, gl_conn_id, sv1_handle_table[SV1_CH1_IDX_CHAR_VAL], 2, (uint8_t *)sv1_char1_value, false);
     }
 }
 
 /**
- * ÉèÖÃÌØÕ÷2µÄÖµ
- * @param value Öµ
- * @return ÎŞ
+ * è®¾ç½®ç‰¹å¾2çš„å€¼
+ * @param value å€¼
+ * @return æ— 
  */
 void ble_set_ch2_value(uint16_t value)
 {
     sv1_char2_value[0] = value & 0xff;
     sv1_char2_value[1] = value >> 8;
-    // ÅĞ¶ÏÁ¬½ÓÊÇ·ñÓĞĞ§£¬ÒÔ¼°¿Í»§¶ËÌØÕ÷ÅäÖÃÊÇ·ñ²»Îª0
+    // åˆ¤æ–­è¿æ¥æ˜¯å¦æœ‰æ•ˆï¼Œä»¥åŠå®¢æˆ·ç«¯ç‰¹å¾é…ç½®æ˜¯å¦ä¸ä¸º0
     if (gl_conn_id != 0xFFFF && (sv1_ch2_client_cfg[0] | sv1_ch2_client_cfg[1]))
     {
         esp_ble_gatts_set_attr_value(sv1_handle_table[SV1_CH2_IDX_CHAR_VAL], 2, (const uint8_t *)&sv1_char2_value);

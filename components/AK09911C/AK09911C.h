@@ -5,32 +5,32 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-esp_err_t AK09911C_Init(void);                             // IIC³õÊ¼»¯
-esp_err_t AK09911C_Writer_word(uint8_t reg, uint8_t data); // IICĞ´Èë2×Ö½ÚÊı¾İ
-esp_err_t AK09911C_Read_word(uint8_t reg, uint8_t *data);  // IIC¶ÁÈ¡2×Ö½ÚÊı¾İ
+esp_err_t AK09911C_Init(void);                             // IICåˆå§‹åŒ–
+esp_err_t AK09911C_Writer_word(uint8_t reg, uint8_t data); // IICå†™å…¥2å­—èŠ‚æ•°æ®
+esp_err_t AK09911C_Read_word(uint8_t reg, uint8_t *data);  // IICè¯»å–2å­—èŠ‚æ•°æ®
 esp_err_t AK09911C_config(void);
 
 uint8_t AK09911C_Read_Ifo(int16_t *MagX, int16_t *MagY, int16_t *MagZ);
 
-#define AK09911C_CNTL1 0x30 // ºËĞÄÅäÖÃ¼Ä´æÆ÷
-                            // 00000 (0x00) ¡ú µôµçÄ£Ê½£¨µÍ¹¦ºÄ£¬Ä¬ÈÏ£©
-                            // 00001 (0x01) ¡ú µ¥´Î²âÁ¿£¨²âÒ»´Îºó»Øµ½µôµç£©
-                            // 00010 (0x02) ¡ú Á¬Ğø²âÁ¿ 1£¨10Hz£©
-                            // 00100 (0x04) ¡ú Á¬Ğø²âÁ¿ 2£¨20Hz£©
-                            // 00110 (0x06) ¡ú Á¬Ğø²âÁ¿ 3£¨100Hz£¬³£ÓÃ£©
-                            // 01000 (0x08) ¡ú Á¬Ğø²âÁ¿ 4£¨200Hz£©
-                            // 10000 (0x10) ¡ú ×Ô¼ìÄ£Ê½£¨ÑéÖ¤´«¸ĞÆ÷ÊÇ·ñÕı³££©
+#define AK09911C_CNTL1 0x30 // æ ¸å¿ƒé…ç½®å¯„å­˜å™¨
+                            // 00000 (0x00) â†’ æ‰ç”µæ¨¡å¼ï¼ˆä½åŠŸè€—ï¼Œé»˜è®¤ï¼‰
+                            // 00001 (0x01) â†’ å•æ¬¡æµ‹é‡ï¼ˆæµ‹ä¸€æ¬¡åå›åˆ°æ‰ç”µï¼‰
+                            // 00010 (0x02) â†’ è¿ç»­æµ‹é‡ 1ï¼ˆ10Hzï¼‰
+                            // 00100 (0x04) â†’ è¿ç»­æµ‹é‡ 2ï¼ˆ20Hzï¼‰
+                            // 00110 (0x06) â†’ è¿ç»­æµ‹é‡ 3ï¼ˆ100Hzï¼Œå¸¸ç”¨ï¼‰
+                            // 01000 (0x08) â†’ è¿ç»­æµ‹é‡ 4ï¼ˆ200Hzï¼‰
+                            // 10000 (0x10) â†’ è‡ªæ£€æ¨¡å¼ï¼ˆéªŒè¯ä¼ æ„Ÿå™¨æ˜¯å¦æ­£å¸¸ï¼‰
 
-#define AK09911C_ST1 0x10 // Êı¾İ¾ÍĞ÷Î»
-#define AK09911C_HXL 0x11 // X Öá´ÅÊı¾İµÍ×Ö½Ú
-#define AK09911C_HXH 0x12 // X Öá´ÅÊı¾İ¸ß×Ö½Ú
-#define AK09911C_HYL 0x13 // Y Öá´ÅÊı¾İµÍ×Ö½Ú
-#define AK09911C_HYH 0x14 // Y Öá´ÅÊı¾İ¸ß×Ö½Ú
-#define AK09911C_HZL 0x15 // Z Öá´ÅÊı¾İµÍ×Ö½Ú
-#define AK09911C_HZH 0x16 // Z Öá´ÅÊı¾İ¸ß×Ö½Ú
-#define AK09911C_ST2 0x18 // ×´Ì¬¼Ä´æÆ÷
+#define AK09911C_ST1 0x10 // æ•°æ®å°±ç»ªä½
+#define AK09911C_HXL 0x11 // X è½´ç£æ•°æ®ä½å­—èŠ‚
+#define AK09911C_HXH 0x12 // X è½´ç£æ•°æ®é«˜å­—èŠ‚
+#define AK09911C_HYL 0x13 // Y è½´ç£æ•°æ®ä½å­—èŠ‚
+#define AK09911C_HYH 0x14 // Y è½´ç£æ•°æ®é«˜å­—èŠ‚
+#define AK09911C_HZL 0x15 // Z è½´ç£æ•°æ®ä½å­—èŠ‚
+#define AK09911C_HZH 0x16 // Z è½´ç£æ•°æ®é«˜å­—èŠ‚
+#define AK09911C_ST2 0x18 // çŠ¶æ€å¯„å­˜å™¨
 
-#define AK09911C_CNTL2 0x31 // ¿ØÖÆ2¼Ä´æÆ÷
-#define AK09911C_CNTL3 0x32 // Èí¸´Î»
+#define AK09911C_CNTL2 0x31 // æ§åˆ¶2å¯„å­˜å™¨
+#define AK09911C_CNTL3 0x32 // è½¯å¤ä½
 
 #endif

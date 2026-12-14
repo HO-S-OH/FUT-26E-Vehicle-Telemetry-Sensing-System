@@ -1,41 +1,97 @@
 #include "IIC.h"
+#include "esp_log.h"
 
 #define MPU6050_ADDR 0xD0
+
+static const char *TAG = "IIC";
+
+// è°ƒè¯•è¾“å‡ºæ€»å¼€å…³ï¼š0=å…³é—­ï¼Œ1=æ‰“å¼€è¯»å†™æ—¥å¿—
+#define IIC_DEBUG_PRINT_ENABLE 0
 
 i2c_master_bus_handle_t i2c_bus_handle = NULL;
 i2c_master_dev_handle_t i2c_dev_handle = NULL;
 
-// ³õÊ¼»¯I2CºÍMPU6050
-esp_err_t IIC_Init(gpio_num_t sda, gpio_num_t scl) // ¶¨ÒåSDAÓëSCLµÄGPIO¿Ú
+// åˆå§‹åŒ–I2Cå’ŒMPU6050
+esp_err_t IIC_Init(gpio_num_t sda, gpio_num_t scl) // å®šä¹‰SDAä¸SCLçš„GPIOå£
 {
-    // ³õÊ¼»¯I2C×ÜÏß
+#if IIC_DEBUG_PRINT_ENABLE
+    ESP_LOGI(TAG, "init bus: SDA=GPIO%d SCL=GPIO%d", (int)sda, (int)scl);
+#endif
+
+    // åˆå§‹åŒ–I2Cæ€»çº¿
     i2c_master_bus_config_t bus_config =
         {
             .clk_source = I2C_CLK_SRC_DEFAULT,
             .sda_io_num = sda,
             .scl_io_num = scl,
-            .glitch_ignore_cnt = 7, // 7Î»µØÖ·
+            .glitch_ignore_cnt = 7, // 7ä½åœ°å€
             .i2c_port = -1,
             .flags = {
-                .enable_internal_pullup = 1, // ÆôÓÃÄÚ²¿ÉÏÀ­µç×è
+                .enable_internal_pullup = 1, // å¯ç”¨å†…éƒ¨ä¸Šæ‹‰ç”µé˜»
             },
         };
 
-    return i2c_new_master_bus(&bus_config, &i2c_bus_handle);
+    esp_err_t err = i2c_new_master_bus(&bus_config, &i2c_bus_handle);
+    if (err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "i2c_new_master_bus failed: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    // æ³¨æ„ï¼šé€šç”¨i2c_dev_handleæœªåœ¨æ­¤åˆ›å»ºï¼ŒIIC_Writer_word/IIC_Read_wordéœ€å…ˆæœ‰è®¾å¤‡æŒ‚åˆ°æ€»çº¿ä¸Š
+#if IIC_DEBUG_PRINT_ENABLE
+    ESP_LOGI(TAG, "bus ready");
+#endif
+    return ESP_OK;
 }
 
-esp_err_t IIC_Writer_word(uint8_t reg, uint16_t data) // regÊÇ¶ÁÈ¡ÏàÓ¦¼Ä´æÆ÷µÄµØÖ·
+esp_err_t IIC_Writer_word(uint8_t reg, uint16_t data) // regæ˜¯è¯»å–ç›¸åº”å¯„å­˜å™¨çš„åœ°å€
 {
+    if (i2c_dev_handle == NULL)
+    {
+        ESP_LOGE(TAG, "write reg=0x%02X: no device on bus (i2c_dev_handle is NULL)", reg);
+        return ESP_ERR_INVALID_STATE;
+    }
+
     uint8_t write_buf[3];
     write_buf[0] = reg;
     write_buf[1] = data;
     write_buf[2] = (data >> 8) & 0xff;
-    return i2c_master_transmit(i2c_dev_handle, write_buf, 3, 500); // Êä³ö2×Ö½Ú
+    esp_err_t err = i2c_master_transmit(i2c_dev_handle, write_buf, 3, 500); // è¾“å‡º2å­—èŠ‚
+    if (err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "write reg=0x%02X data=0x%04X failed: %s", reg, data, esp_err_to_name(err));
+        return err;
+    }
+#if IIC_DEBUG_PRINT_ENABLE
+    ESP_LOGI(TAG, "write reg=0x%02X data=0x%04X", reg, data);
+#endif
+    return ESP_OK;
 }
 
-esp_err_t IIC_Read_word(uint8_t reg, uint16_t *data) // regÊÇ¶ÁÈ¡ÏàÓ¦¼Ä´æÆ÷µÄµØÖ·£¬dataÊÇµÃµ½µÄÊı¾İ£¬¸ø¸öµØÖ·¼´¿É
+esp_err_t IIC_Read_word(uint8_t reg, uint16_t *data) // regæ˜¯è¯»å–ç›¸åº”å¯„å­˜å™¨çš„åœ°å€ï¼Œdataæ˜¯å¾—åˆ°çš„æ•°æ®ï¼Œç»™ä¸ªåœ°å€å³å¯
 {
+    if (i2c_dev_handle == NULL)
+    {
+        ESP_LOGE(TAG, "read reg=0x%02X: no device on bus (i2c_dev_handle is NULL)", reg);
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (data == NULL)
+    {
+        ESP_LOGE(TAG, "read reg=0x%02X: data pointer is NULL", reg);
+        return ESP_ERR_INVALID_ARG;
+    }
+
     uint8_t addr[1];
     addr[0] = reg;
-    return i2c_master_transmit_receive(i2c_dev_handle, addr, 1, (uint8_t *)data, 2, 500); // ¶ÁÈ¡2×Ö½Ú
+    esp_err_t err = i2c_master_transmit_receive(i2c_dev_handle, addr, 1, (uint8_t *)data, 2, 500); // è¯»å–2å­—èŠ‚
+    if (err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "read reg=0x%02X failed: %s", reg, esp_err_to_name(err));
+        return err;
+    }
+#if IIC_DEBUG_PRINT_ENABLE
+    ESP_LOGI(TAG, "read reg=0x%02X data=0x%04X", reg, *data);
+#endif
+    return ESP_OK;
 }

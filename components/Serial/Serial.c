@@ -1,28 +1,41 @@
+#include <string.h> // strlen()ï¼šHC12_Send_Stringå‘é€é•¿åº¦
 #include "Serial.h"
 #include "driver/uart.h"
 #include "driver/gpio.h"
 
 #define BUF_SIZE 1024
 
-void uart_init(void)
+// UART1ï¼šHC-12æ— çº¿ä¸²å£æ¨¡å—(GPIO10=TX -> HC-12çš„RXï¼ŒGPIO11=RX <- HC-12çš„TX)ï¼Œ
+// å›ºå®š9600(HC-12æ¨¡å—æœ¬èº«ä¹Ÿè¦ç”¨ATæŒ‡ä»¤é…æˆ9600ï¼šAT+B9600)
+void HC12_UART_Init(void)
 {
+    if (uart_is_driver_installed(UART_NUM_1))
+    {
+        return;
+    }
 
-    // 1. ÅäÖÃ´®¿Ú²ÎÊý
     uart_config_t uart_config = {
-        .baud_rate = 9600,                     // ÉèÖÃ²¨ÌØÂÊ
-        .data_bits = UART_DATA_8_BITS,         // ÉèÖÃÊý¾ÝÎ»Îª 8 Î»
-        .parity = UART_PARITY_DISABLE,         // ²»Ê¹ÓÃÐ£ÑéÎ»
-        .stop_bits = UART_STOP_BITS_1,         // Ê¹ÓÃÒ»¸öÍ£Ö¹Î»
-        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, // ½ûÓÃÓ²¼þÁ÷¿Ø
-        .source_clk = UART_SCLK_DEFAULT,       // Ê¹ÓÃÄ¬ÈÏÊ±ÖÓÔ´
+        .baud_rate = 9600,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT,
     };
+    uart_param_config(UART_NUM_1, &uart_config);
 
-    // 2. Ó¦ÓÃ´®¿ÚÅäÖÃ
-    uart_param_config(UART_NUM_2, &uart_config);
+    // uart_set_pinå‚æ•°é¡ºåºä¸º(ç«¯å£, TX, RX, RTS, CTS)ï¼šç¬¬2ä¸ªå‚æ•°æ˜¯TXï¼Œç¬¬3ä¸ªæ˜¯RX
+    uart_set_pin(UART_NUM_1, GPIO_NUM_10 /*TX*/, GPIO_NUM_11 /*RX*/, -1, -1);
 
-    // 3. ÉèÖÃ TX¡¢RX Òý½Å£¨´Ë´¦Ê¹ÓÃ GPIO4 Îª TX£¬GPIO5 Îª RX£©
-    uart_set_pin(UART_NUM_2, GPIO_NUM_5, GPIO_NUM_6, -1, -1);
+    // RXç¼“å†²256(HC-12å½“å‰åªå‘ä¸æ”¶)ï¼›TXç¼“å†²BUF_SIZEï¼Œä¸€æ‰¹é¥æµ‹æ–‡å­—çº¦100å­—èŠ‚
+    uart_driver_install(UART_NUM_1, 256, BUF_SIZE, 0, NULL, 0);
+}
 
-    // 4. °²×°´®¿ÚÇý¶¯
-    uart_driver_install(UART_NUM_2, 1024, 1024, 0, NULL, 0);
+// é€šè¿‡UART1(GPIO10 TX)å‘é€æ–‡å­—ï¼Œç»HC-12æ— çº¿ä¸²å£æ¨¡å—å‘å‡º
+void HC12_Send_String(const char *str)
+{
+    if (str != NULL)
+    {
+        uart_write_bytes(UART_NUM_1, str, strlen(str));
+    }
 }

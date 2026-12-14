@@ -6,42 +6,42 @@
 #include "freertos/task.h"
 #include <esp_log.h>
 
-esp_err_t MPU9250_Init(gpio_num_t sda, gpio_num_t scl);   // IIC³õÊ¼»¯
-esp_err_t MPU9250_Writer_word(uint8_t reg, uint8_t data); // IICĞ´Èë2×Ö½ÚÊı¾İ
-esp_err_t MPU9250_Read_word(uint8_t reg, uint8_t *data);  // IIC¶ÁÈ¡2×Ö½ÚÊı¾İ
+esp_err_t MPU9250_Init(gpio_num_t sda, gpio_num_t scl);   // IICåˆå§‹åŒ–
+esp_err_t MPU9250_Writer_word(uint8_t reg, uint8_t data); // IICå†™å…¥2å­—èŠ‚æ•°æ®
+esp_err_t MPU9250_Read_word(uint8_t reg, uint8_t *data);  // IICè¯»å–2å­—èŠ‚æ•°æ®
 esp_err_t MPU9250_config(void);
 void MPU9250_Read_Ifo(int16_t *AccX, int16_t *AccY, int16_t *AccZ,
                       int16_t *GyroX, int16_t *GyroY, int16_t *GyroZ);
 void AK8963_Read_Ifo(int16_t *MX, int16_t *MY, int16_t *MZ);
 
-#define MPU9250_SMPLRT_DIV 0x19   // ²ÉÑùÂÊ·ÖÆµ¼Ä´æÆ÷£¬ÓÃÓÚÉèÖÃÊı¾İ²ÉÑùÂÊ
-#define MPU9250_CONFIG 0x1A       // ÅäÖÃ¼Ä´æÆ÷£¬ÓÃÓÚÉèÖÃÊı×ÖµÍÍ¨ÂË²¨Æ÷£¨DLPF£©
-#define MPU9250_GYRO_CONFIG 0x1B  // ÍÓÂİÒÇÅäÖÃ¼Ä´æÆ÷£¬ÓÃÓÚÉèÖÃÍÓÂİÒÇµÄÁ¿³Ì·¶Î§¡£
-#define MPU9250_ACCEL_CONFIG 0x1C // ¼ÓËÙ¶È¼ÆÅäÖÃ¼Ä´æÆ÷£¬ÓÃÓÚÉèÖÃ¼ÓËÙ¶È¼ÆµÄÁ¿³Ì·¶Î§¡£
-#define MPU9250_ACCEL_XOUT_H 0x3B // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_ACCEL_XOUT_L 0x3C // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_ACCEL_YOUT_H 0x3D // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_ACCEL_YOUT_L 0x3E // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_ACCEL_ZOUT_H 0x3F // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_ACCEL_ZOUT_L 0x40 // ¼ÓËÙ¶È¼ÆÊı¾İ¼Ä´æÆ÷
-#define MPU9250_TEMP_OUT_H 0x41   // ÎÂ¶ÈÊı¾İ¼Ä´æÆ÷
-#define MPU9250_TEMP_OUT_L 0x42   // ÎÂ¶ÈÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_XOUT_H 0x43  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_XOUT_L 0x44  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_YOUT_H 0x45  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_YOUT_L 0x46  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_ZOUT_H 0x47  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_GYRO_ZOUT_L 0x48  // ÍÓÂİÒÇÊı¾İ¼Ä´æÆ÷
-#define MPU9250_PWR_MGMT_1 0x6B   // µçÔ´¹ÜÀí¼Ä´æÆ÷£¬ÓÃÓÚÉè±¸¸´Î»ºÍÊ±ÖÓÔ´ÉèÖÃ
-#define MPU9250_PWR_MGMT_2 0x6C   // µçÔ´¹ÜÀí¼Ä´æÆ÷£¬ÓÃÓÚÉè±¸Ë¯ÃßÄ£Ê½¿ØÖÆ
-#define MPU9250_WHO_AM_I 0x75     // Éè±¸±êÊ¶¼Ä´æÆ÷
+#define MPU9250_SMPLRT_DIV 0x19   // é‡‡æ ·ç‡åˆ†é¢‘å¯„å­˜å™¨ï¼Œç”¨äºè®¾ç½®æ•°æ®é‡‡æ ·ç‡
+#define MPU9250_CONFIG 0x1A       // é…ç½®å¯„å­˜å™¨ï¼Œç”¨äºè®¾ç½®æ•°å­—ä½é€šæ»¤æ³¢å™¨ï¼ˆDLPFï¼‰
+#define MPU9250_GYRO_CONFIG 0x1B  // é™€èºä»ªé…ç½®å¯„å­˜å™¨ï¼Œç”¨äºè®¾ç½®é™€èºä»ªçš„é‡ç¨‹èŒƒå›´ã€‚
+#define MPU9250_ACCEL_CONFIG 0x1C // åŠ é€Ÿåº¦è®¡é…ç½®å¯„å­˜å™¨ï¼Œç”¨äºè®¾ç½®åŠ é€Ÿåº¦è®¡çš„é‡ç¨‹èŒƒå›´ã€‚
+#define MPU9250_ACCEL_XOUT_H 0x3B // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_ACCEL_XOUT_L 0x3C // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_ACCEL_YOUT_H 0x3D // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_ACCEL_YOUT_L 0x3E // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_ACCEL_ZOUT_H 0x3F // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_ACCEL_ZOUT_L 0x40 // åŠ é€Ÿåº¦è®¡æ•°æ®å¯„å­˜å™¨
+#define MPU9250_TEMP_OUT_H 0x41   // æ¸©åº¦æ•°æ®å¯„å­˜å™¨
+#define MPU9250_TEMP_OUT_L 0x42   // æ¸©åº¦æ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_XOUT_H 0x43  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_XOUT_L 0x44  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_YOUT_H 0x45  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_YOUT_L 0x46  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_ZOUT_H 0x47  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_GYRO_ZOUT_L 0x48  // é™€èºä»ªæ•°æ®å¯„å­˜å™¨
+#define MPU9250_PWR_MGMT_1 0x6B   // ç”µæºç®¡ç†å¯„å­˜å™¨ï¼Œç”¨äºè®¾å¤‡å¤ä½å’Œæ—¶é’Ÿæºè®¾ç½®
+#define MPU9250_PWR_MGMT_2 0x6C   // ç”µæºç®¡ç†å¯„å­˜å™¨ï¼Œç”¨äºè®¾å¤‡ç¡çœ æ¨¡å¼æ§åˆ¶
+#define MPU9250_WHO_AM_I 0x75     // è®¾å¤‡æ ‡è¯†å¯„å­˜å™¨
 
-#define MPU9250_USER_CTRL 0x6A     // ÓÃ»§¿ØÖÆ¼Ä´æÆ÷
-#define MPU9250_I2C_MST_CTRL 0x24  // I2CÖ÷Ä£Ê½¿ØÖÆ¼Ä´æÆ÷
-#define MPU9250_I2C_MST_ADDR 0x25  // ´ÓÉè±¸µØÖ·¼Ä´æÆ÷
-#define MPU9250_I2C_MST_REG 0x26   // ´ÓÉè±¸¼Ä´æÆ÷µØÖ·
-#define MPU9250_EXT_SENS_DATA 0x49 // Íâ²¿´«¸ĞÆ÷Êı¾İÆğÊ¼µØÖ·
-// AK8963³£Á¿
+#define MPU9250_USER_CTRL 0x6A     // ç”¨æˆ·æ§åˆ¶å¯„å­˜å™¨
+#define MPU9250_I2C_MST_CTRL 0x24  // I2Cä¸»æ¨¡å¼æ§åˆ¶å¯„å­˜å™¨
+#define MPU9250_I2C_MST_ADDR 0x25  // ä»è®¾å¤‡åœ°å€å¯„å­˜å™¨
+#define MPU9250_I2C_MST_REG 0x26   // ä»è®¾å¤‡å¯„å­˜å™¨åœ°å€
+#define MPU9250_EXT_SENS_DATA 0x49 // å¤–éƒ¨ä¼ æ„Ÿå™¨æ•°æ®èµ·å§‹åœ°å€
+// AK8963å¸¸é‡
 #define AK8963_ADDR 0x0C
 #define AK8963_WIA 0x00
 #define AK8963_CNTL1 0x0A

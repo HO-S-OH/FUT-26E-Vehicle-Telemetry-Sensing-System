@@ -90,10 +90,10 @@ void lv_port_init(void)
             .intr_type = GPIO_INTR_DISABLE,
         };
     gpio_config(&io_cfg);
-    gpio_set_level(LCD_RST_GPIO, 0); // 拉低复位
-    vTaskDelay(pdMS_TO_TICKS(120));  // 至少120ms延迟
-    gpio_set_level(LCD_RST_GPIO, 1); // 释放复位
-    vTaskDelay(pdMS_TO_TICKS(120));  // 等待稳定
+    gpio_set_level(LCD_RST_GPIO, 0); // 鎷変綆澶嶄綅
+    vTaskDelay(pdMS_TO_TICKS(120));  // 鑷冲皯120ms寤惰繜
+    gpio_set_level(LCD_RST_GPIO, 1); // 閲婃斁澶嶄綅
+    vTaskDelay(pdMS_TO_TICKS(120));  // 绛夊緟绋冲畾
     gpio_set_level(GPIO_NUM_20, 1);
 
     lv_disp_hard_init();

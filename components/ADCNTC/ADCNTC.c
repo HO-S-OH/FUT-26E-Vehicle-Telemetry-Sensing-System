@@ -8,6 +8,7 @@
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
+#include "esp_rom_sys.h"
 
 #define TAG "adc"
 
@@ -21,27 +22,27 @@ GPIO2  ADC1_CH1
 GPIO38  ADC1_CH2
 GPIO39  ADC1_CH3
 */
-#define ADC_SAMPLE_CHANNEL ADC_CHANNEL_3 // ADC×ª»»Í¨µÀ(ADC1ÓĞ8¸öÍ¨µÀ£¬¶ÔÓ¦gpio32 - gpio39)Êµ¼ÊÓĞÒ»Ğ©³öÈë
+#define ADC_SAMPLE_CHANNEL ADC_CHANNEL_3 // ADCè½¬æ¢é€šé“(ADC1æœ‰8ä¸ªé€šé“ï¼Œå¯¹åº”gpio32 - gpio39)å®é™…æœ‰ä¸€äº›å‡ºå…¥
 
-static volatile int s_latest_adc_raw = 0; // ×îĞÂADCÔ­Ê¼Öµ£¨12Î»£º0-4095£©
+static volatile int s_latest_adc_raw = 0; // æœ€æ–°ADCåŸå§‹å€¼ï¼ˆ12ä½ï¼š0-4095ï¼‰
 
-// ADC²Ù×÷¾ä±ú
+// ADCæ“ä½œå¥æŸ„
 static adc_oneshot_unit_handle_t s_adc_handle = NULL;
 
 uint16_t adc_get_data_raw(void);
 
 void adc_basic_init(void)
 {
-    // 1. ³õÊ¼»¯ADC1µ¥´Î²ÉÑùµ¥Ôª
+    // 1. åˆå§‹åŒ–ADC1å•æ¬¡é‡‡æ ·å•å…ƒ
     adc_oneshot_unit_init_cfg_t unit_cfg = {
-        .unit_id = ADC_UNIT_1, // Ñ¡ÔñADC1£¨±ÜÃâÓëWiFi³åÍ»£©
+        .unit_id = ADC_UNIT_1, // é€‰æ‹©ADC1ï¼ˆé¿å…ä¸WiFiå†²çªï¼‰
     };
     ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit_cfg, &s_adc_handle));
 
-    // 2. ÅäÖÃADCÍ¨µÀ²ÎÊı£¨12Î»·Ö±æÂÊ+12dBË¥¼õ£©
+    // 2. é…ç½®ADCé€šé“å‚æ•°ï¼ˆ12ä½åˆ†è¾¨ç‡+12dBè¡°å‡ï¼‰
     adc_oneshot_chan_cfg_t chan_cfg = {
-        .bitwidth = ADC_BITWIDTH_12, // 12Î»·Ö±æÂÊ£¨0-4095£©
-        .atten = ADC_ATTEN_DB_12,    // 12dBË¥¼õ£¬À©´ó²âÁ¿·¶Î§
+        .bitwidth = ADC_BITWIDTH_12, // 12ä½åˆ†è¾¨ç‡ï¼ˆ0-4095ï¼‰
+        .atten = ADC_ATTEN_DB_12,    // 12dBè¡°å‡ï¼Œæ‰©å¤§æµ‹é‡èŒƒå›´
     };
     ESP_ERROR_CHECK(adc_oneshot_config_channel(s_adc_handle, ADC_SAMPLE_CHANNEL, &chan_cfg));
 }
@@ -50,5 +51,16 @@ uint16_t adc_get_data_raw(void)
 {
     adc_oneshot_read(s_adc_handle, ADC_SAMPLE_CHANNEL, &s_latest_adc_raw);
 
+    return s_latest_adc_raw;
+}
+
+// å¤ç”¨å™¨é€šé“åˆ‡æ¢åçš„ç¨³å®šé‡‡æ ·ï¼šå…ˆå»¶æ—¶ç­‰å¤ç”¨å™¨è¾“å‡ºå»ºç«‹(4067å¼€å…³æœ¬èº«~10nsï¼Œ
+// ä½†é«˜é˜»æºå¦‚NTCåˆ†å‹èŠ‚ç‚¹éœ€è¦å……ç”µæ—¶é—´ï¼Œ50usç•™è¶³ä½™é‡)ï¼Œå†ä¸¢å¼ƒç¬¬ä¸€æ¬¡é‡‡æ ·ï¼Œ
+// è¿”å›ç¬¬äºŒæ¬¡é‡‡æ ·å€¼â€”â€”é¿å…è¯»åˆ°ä¸Šä¸€é€šé“çš„æ®‹å‹/ä¸²æ‰°å€¼
+uint16_t adc_read_stable(void)
+{
+    esp_rom_delay_us(50);                                       // åˆ‡æ¢å»ºç«‹æ—¶é—´
+    adc_oneshot_read(s_adc_handle, ADC_SAMPLE_CHANNEL, &s_latest_adc_raw); // ä¸¢å¼ƒç¬¬ä¸€æ‹
+    adc_oneshot_read(s_adc_handle, ADC_SAMPLE_CHANNEL, &s_latest_adc_raw);
     return s_latest_adc_raw;
 }

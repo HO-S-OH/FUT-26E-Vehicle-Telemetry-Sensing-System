@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "Button.h"
 
 #define TAG "button"
@@ -55,14 +56,14 @@ static void button_handle(void *arg)
         int intervel = (int)(arg);
         switch (btn_info->state)
         {
-        case BUTTON_RELEASE: // 按键松开
+        case BUTTON_RELEASE: // 鎸夐敭鏉惧紑
             if (btn_info->btn_cfg.getlevel_cb(gpio_num) == btn_info->btn_cfg.active_level)
             {
                 btn_info->state = BUTTON_PRESS;
                 btn_info->press_cnt += intervel;
             }
             break;
-        case BUTTON_PRESS: // 按键消抖(按键按下)
+        case BUTTON_PRESS: // 鎸夐敭娑堟姈(鎸夐敭鎸変笅)
             if (btn_info->btn_cfg.getlevel_cb(gpio_num) == btn_info->btn_cfg.active_level)
             {
 
@@ -80,7 +81,7 @@ static void button_handle(void *arg)
                 btn_info->press_cnt = 0;
             }
             break;
-        case BUTTON_HOLD: // 按键按住
+        case BUTTON_HOLD: // 鎸夐敭鎸変綇
             if (btn_info->btn_cfg.getlevel_cb(gpio_num) == btn_info->btn_cfg.active_level)
             {
 
@@ -98,7 +99,7 @@ static void button_handle(void *arg)
                 btn_info->press_cnt = 0;
             }
             break;
-        case BUTTON_LONG_PRESS_HOLD: // 等待松手
+        case BUTTON_LONG_PRESS_HOLD: // 绛夊緟鏉炬墜
             if (btn_info->btn_cfg.getlevel_cb(gpio_num) != btn_info->btn_cfg.active_level)
             {
                 btn_info->state = BUTTON_RELEASE;

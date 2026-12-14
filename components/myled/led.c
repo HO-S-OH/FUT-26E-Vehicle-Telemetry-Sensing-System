@@ -15,29 +15,29 @@ void led_flash_init(void)
     gpio_config(&led_cfg);
 }
 
-void led_breath_init(void) // PWM³õÊ¼»¯
+void led_breath_init(void) // PWMåˆå§‹åŒ–
 {
-    // ¶¨Ê±Æ÷³õÊ¼»¯
+    // å®šæ—¶å™¨åˆå§‹åŒ–
     ledc_timer_config_t ledc_timer =
         {
-            .clk_cfg = LEDC_AUTO_CLK,             // ×ÔÊÊÓ¦Ê±ÖÓÔ´
-            .speed_mode = LEDC_LOW_SPEED_MODE,    // ËÙ¶ÈÄ£Ê½
-            .timer_num = LEDC_TIMER_0,            // ¶¨Ê±Æ÷±àºÅ
-            .duty_resolution = LEDC_TIMER_12_BIT, // Õ¼¿Õ±È·Ö±æÂÊ
-            .freq_hz = 5000,                      // PWMÆµÂÊ
+            .clk_cfg = LEDC_AUTO_CLK,             // è‡ªé€‚åº”æ—¶é’Ÿæº
+            .speed_mode = LEDC_LOW_SPEED_MODE,    // é€Ÿåº¦æ¨¡å¼
+            .timer_num = LEDC_TIMER_0,            // å®šæ—¶å™¨ç¼–å·
+            .duty_resolution = LEDC_TIMER_12_BIT, // å ç©ºæ¯”åˆ†è¾¨ç‡
+            .freq_hz = 5000,                      // PWMé¢‘ç‡
         };
     ledc_timer_config(&ledc_timer);
 
-    // ³õÊ¼»¯PWMÍ¨µÀ
+    // åˆå§‹åŒ–PWMé€šé“
     ledc_channel_config_t ledc_channel =
         {
-            .channel = LEDC_CHANNEL_0, // PWMÍ¨µÀ
+            .channel = LEDC_CHANNEL_0, // PWMé€šé“
             .duty = 0,
             .gpio_num = GPIO_NUM_15,
             .speed_mode = LEDC_LOW_SPEED_MODE,
             .timer_sel = LEDC_TIMER_0,
         };
     ledc_channel_config(&ledc_channel);
-    // ½¥±ä
+    // æ¸å˜
     ledc_fade_func_install(0);
 }

@@ -1,52 +1,37 @@
+#include <stdio.h>
 #include <string.h>
-#include <sys/unistd.h>
-#include <sys/stat.h>
-#include "esp_vfs_fat.h"
-#include "sdmmc_cmd.h"
-#include "driver/sdmmc_host.h"
 #include "esp_log.h"
+#include "sdspi.h"
 
-/*
- slot_config.d1 = GPIO_NUM_1;
-slot_config.d0 = GPIO_NUM_2;
-slot_config.clk = GPIO_NUM_42;
-slot_config.cmd = GPIO_NUM_41;
-slot_config.d3 = GPIO_NUM_40;
-slot_config.d2 = GPIO_NUM_39;
-*/
-// ∫Í∂®“Â£®∫Õ÷˜∫Ø ˝±£≥÷“ª÷¬£©
-#define EXAMPLE_MAX_CHAR_SIZE 64
-static const char *TAG = "SDCard";
-#define MOUNT_POINT "/sdcard" // π“‘ÿµ„√˚≥∆
-
-// »´æ÷±‰¡ø£∫±£¥ÊSDø®–≈œ¢£®π©øÁ∫Ø ˝ π”√£©
+// ÂÖ®Â±ÄÂèòÈáèÔºö‰øùÂ≠òSDÂç°‰ø°ÊÅØÔºà‰æõË∑®ÂáΩÊï∞‰ΩøÁî®Ôºâ
 static sdmmc_card_t *s_card = NULL;
+static const char *TAG = "SDCard";
 
 /**
- * @brief ≥ı ºªØSDø®≤¢π“‘ÿŒƒº˛œµÕ≥
- * @return ESP_OK:≥…π¶ ∆‰À˚: ß∞‹
+ * @brief ÂàùÂßãÂåñSDÂç°Âπ∂ÊåÇËΩΩÊñá‰ª∂Á≥ªÁªü
+ * @return ESP_OK:ÊàêÂäü ÂÖ∂‰ªñ:Â§±Ë¥•
  */
 esp_err_t sdcard_init(void)
 {
     esp_err_t ret;
     esp_vfs_fat_sdmmc_mount_config_t mount_config = {
-        .format_if_mount_failed = true,   // π“‘ÿ ß∞‹ ±∏Ò ΩªØ
-        .max_files = 5,                   // ◊Ó¥Ûø…¥Úø™Œƒº˛ ˝
-        .allocation_unit_size = 16 * 1024 // ∏Ò ΩªØ∑÷≈‰µ•‘™¥Û–°
+        .format_if_mount_failed = false,  // ÊåÇËΩΩÂ§±Ë¥•Áªù‰∏çÊ†ºÂºèÂåñ(Èò≤Ê≠¢Ê∏ÖÁ©∫Â∑≤ÊúâÊï∞ÊçÆ)
+        .max_files = 16,                  // ÊúÄÂ§ßÂèØÊâìÂºÄÊñá‰ª∂Êï∞
+        .allocation_unit_size = 16 * 1024 // Ê†ºÂºèÂåñÂàÜÈÖçÂçïÂÖÉÂ§ßÂ∞è
     };
 
     ESP_LOGI(TAG, "Initializing SD card");
 
-    // SDMMC÷˜ª˙≈‰÷√£®ƒ¨»œø®≤€1£¨∆µ¬ 5MHz£©
+    // SDMMC‰∏ªÊú∫ÈÖçÁΩÆÔºàÈªòËÆ§Âç°ÊßΩ1ÔºåÈ¢ëÁéá5MHzÔºâ
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
     host.slot = SDMMC_HOST_SLOT_1;
     host.flags = SDMMC_HOST_FLAG_4BIT;
-    host.max_freq_khz = 5000; // ±£¡Ùƒ„‘≠”–µƒ5MHz≈‰÷√
+    host.max_freq_khz = 5000;
 
-    // SDMMCø®≤€≈‰÷√£®ƒ¨»œ“˝Ω≈£¨∆Ù”√ƒ⁄≤ø…œ¿≠£©
+    // SDMMCÂç°ÊßΩÈÖçÁΩÆÔºà4Á∫øÊ®°ÂºèÔºåÂêØÁî®ÂÜÖÈÉ®‰∏äÊãâÔºâ
     sdmmc_slot_config_t slot_config = SDMMC_SLOT_CONFIG_DEFAULT();
-    slot_config.width = 4;                                // 4œﬂƒ£ Ω
-    slot_config.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP; // ∆Ù”√ƒ⁄≤ø…œ¿≠
+    slot_config.width = 4;
+    slot_config.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
 
     slot_config.d1 = GPIO_NUM_39;
     slot_config.d0 = GPIO_NUM_40;
@@ -55,7 +40,7 @@ esp_err_t sdcard_init(void)
     slot_config.d3 = GPIO_NUM_2;
     slot_config.d2 = GPIO_NUM_1;
 
-    // π“‘ÿŒƒº˛œµÕ≥£∫œ»∏≥÷µ∏¯æ÷≤ø±‰¡ø£¨±‹√‚»´æ÷±‰¡øø’÷∏’Î
+    // ÊåÇËΩΩÊñá‰ª∂Á≥ªÁªüÔºöÂÖàËµãÂÄºÁªôÂ±ÄÈÉ®ÂèòÈáèÔºåÈÅøÂÖçÂÖ®Â±ÄÂèòÈáèÁ©∫ÊåáÈíà
     sdmmc_card_t *card = NULL;
     ESP_LOGI(TAG, "Mounting filesystem to %s", MOUNT_POINT);
     ret = esp_vfs_fat_sdmmc_mount(MOUNT_POINT, &host, &slot_config, &mount_config, &card);
@@ -73,174 +58,87 @@ esp_err_t sdcard_init(void)
         return ret;
     }
 
-    // ∞≤»´∏≥÷µ»´æ÷±‰¡ø
     s_card = card;
+
     ESP_LOGI(TAG, "Filesystem mounted successfully");
-    sdmmc_card_print_info(stdout, s_card); // ”√”––ß÷∏’Î¥Ú”°SDø®–≈œ¢
+    sdmmc_card_print_info(stdout, s_card); // Áî®ÊúâÊïàÊåáÈíàÊâìÂç∞SDÂç°‰ø°ÊÅØ
 
     return ESP_OK;
 }
 
 /**
- * @brief œÚSDø®–¥»ÎTXTŒƒº˛
- * @param filename Œƒº˛√˚£®»Á£∫"/sdcard/hello.txt"£©
- * @param content “™–¥»Îµƒƒ⁄»›
- * @return ESP_OK:≥…π¶ ∆‰À˚: ß∞‹
+ * @brief Áªü‰∏ÄÁöÑ SD Âç°Êñá‰ª∂ËØªÂÜôÊé•Âè£ÔºàË∑ØÂæÑ /sdcard/Êñá‰ª∂Âêç Âú®ÂáΩÊï∞ÂÜÖÈÉ®Ëá™Âä®ÊãºÊé•Ôºâ
+ *
+ * @param filename Êñá‰ª∂ÂêçÔºàÁõ∏ÂØπÊåÇËΩΩÁÇπÔºå‰∏çÁî®ÂÜô /sdcardÔºâ
+ * @param mode     ËØªÂÜôÊ®°ÂºèÔºàËßÅ sdcard_file_mode_tÔºâ
+ * @param data     ÂÜôÔºöË¶ÅÂÜôÂÖ•ÁöÑÊï∞ÊçÆÊåáÈíàÔºõËØªÔºöÊé•Êî∂Êï∞ÊçÆÁöÑÁºìÂÜ≤Âå∫
+ * @param len      ÂÜôÔºöÊï∞ÊçÆÂ≠óËäÇÊï∞ÔºõËØªÔºöÁºìÂÜ≤Âå∫Â§ßÂ∞è
+ * @param out_len  ËØªÔºöÂÆûÈôÖËØªÂà∞ÁöÑÂ≠óËäÇÊï∞Ôºà‰∏çÈúÄË¶ÅÊó∂‰º† NULLÔºâ
+ * @return ESP_OK ÊàêÂäüÔºõESP_ERR_INVALID_STATE SDÂç°Êú™ÂàùÂßãÂåñÔºõ
+ *         ESP_ERR_INVALID_ARG ÂèÇÊï∞Êó†ÊïàÔºõESP_FAIL ÊâìÂºÄÊàñËØªÂÜôÊñá‰ª∂Â§±Ë¥•
  */
-esp_err_t sdcard_write_txt(const char *filename, const char *content)
+esp_err_t sdcard_file(const char *filename, sdcard_file_mode_t mode, void *data, size_t len, size_t *out_len)
 {
-    // ºÏ≤ÈSDø® «∑Ò≥ı ºªØ
     if (s_card == NULL)
     {
         ESP_LOGE(TAG, "SD card not initialized");
         return ESP_ERR_INVALID_STATE;
     }
 
-    // ºÏ≤È≤Œ ˝”––ß–‘
-    if (filename == NULL || content == NULL)
+    if (filename == NULL || (data == NULL && len > 0) || (mode == SD_FILE_READ && len == 0))
     {
-        ESP_LOGE(TAG, "Invalid filename or content");
+        ESP_LOGE(TAG, "Invalid filename or data");
         return ESP_ERR_INVALID_ARG;
     }
 
-    // ESP_LOGI(TAG, "Writing to file: %s", filename);
-    FILE *f = fopen(filename, "a+");
-    if (f == NULL)
+    // ÊãºÊé•ÂÆåÊï¥Ë∑ØÂæÑÔºö/sdcard/Êñá‰ª∂Âêç
+    char path[128];
+    int path_len = snprintf(path, sizeof(path), "%s/%s", MOUNT_POINT, filename);
+    if (path_len < 0 || (size_t)path_len >= sizeof(path))
     {
-        ESP_LOGE(TAG, "Failed to open file for writing");
-        return ESP_FAIL;
-    }
-
-    // –¥»Îƒ⁄»›≤¢πÿ±’Œƒº˛
-    fprintf(f, "%s", content);
-    fclose(f);
-    // ESP_LOGI(TAG, "File written successfully");
-
-    return ESP_OK;
-}
-
-/**
- * @brief ¥”SDø®∂¡»°TXTŒƒº˛£®∂¡»°µ⁄“ª––£©
- * @param filename Œƒº˛√˚£®»Á£∫"/sdcard/hello.txt"£©
- * @param buffer Ω” ’ƒ⁄»›µƒª∫≥Â«¯
- * @param buf_size ª∫≥Â«¯¥Û–°
- * @return ESP_OK:≥…π¶ ∆‰À˚: ß∞‹
- */
-esp_err_t sdcard_read_txt(const char *filename, char *buffer, size_t buf_size)
-{
-    // ºÏ≤ÈSDø® «∑Ò≥ı ºªØ
-    if (s_card == NULL)
-    {
-        ESP_LOGE(TAG, "SD card not initialized");
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    // ºÏ≤È≤Œ ˝”––ß–‘
-    if (filename == NULL || buffer == NULL || buf_size == 0)
-    {
-        ESP_LOGE(TAG, "Invalid parameters");
+        ESP_LOGE(TAG, "File path too long: %s", filename);
         return ESP_ERR_INVALID_ARG;
     }
 
-    ESP_LOGI(TAG, "Reading file: %s", filename);
-    FILE *f = fopen(filename, "r");
+    // Ê†πÊçÆÊ®°ÂºèÈÄâÊã©ÊâìÂºÄÊñπÂºè
+    const char *fmode;
+    switch (mode)
+    {
+    case SD_FILE_READ:         fmode = "rb"; break; // ËØªÂèñ
+    case SD_FILE_WRITE_APPEND: fmode = "ab"; break; // ËøΩÂä†ÂÜôÔºà‰∏çÂ≠òÂú®ÂàôÂàõÂª∫Ôºâ
+    case SD_FILE_WRITE_TRUNC:  fmode = "wb"; break; // Ë¶ÜÁõñÂÜô
+    default:
+        ESP_LOGE(TAG, "Invalid file mode: %d", (int)mode);
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    FILE *f = fopen(path, fmode);
     if (f == NULL)
     {
-        ESP_LOGE(TAG, "Failed to open file for reading");
+        ESP_LOGE(TAG, "Failed to open file: %s (%s)", path, fmode);
         return ESP_FAIL;
     }
 
-    // «Âø’ª∫≥Â«¯≤¢∂¡»°µ⁄“ª––
-    memset(buffer, 0, buf_size);
-    fgets(buffer, buf_size - 1, f); // ¡Ù1∏ˆ◊÷Ω⁄∏¯Ω· ¯∑˚
-    fclose(f);
-
-    // »•≥˝ªª––∑˚
-    char *newline = strchr(buffer, '\n');
-    if (newline)
+    esp_err_t ret = ESP_OK;
+    if (mode == SD_FILE_READ)
     {
-        *newline = '\0';
+        size_t n_read = fread(data, 1, len, f);
+        if (out_len != NULL)
+        {
+            *out_len = n_read;
+        }
+        if (n_read == 0 && ferror(f))
+        {
+            ret = ESP_FAIL;
+        }
     }
-
-    ESP_LOGI(TAG, "Read content: '%s'", buffer);
-    return ESP_OK;
-}
-
-// /**
-//  * @brief –∂‘ÿSDø®≤¢ Õ∑≈◊ ‘¥
-//  */
-// void sdcard_deinit(void)
-// {
-//     if (s_card != NULL)
-//     {
-//         esp_vfs_fat_sdmmc_unmount();
-//         ESP_LOGI(TAG, "SD card unmounted");
-//         s_card = NULL;
-//     }
-// }
-
-// ∂‘Õ‚±©¬∂»´æ÷±‰¡ø£®π©main.c∑√Œ £©
-sdmmc_card_t *get_sd_card_handle(void)
-{
-    return s_card;
-}
-
-void sdcard_GPStask(char *uart_buffer, char *utc_time, char *Lat, char *Lon, char *Speed,
-                    char *Speed_raw, char *utc_day)
-{
-    const char *GPS_file = MOUNT_POINT "/GPS.txt";
-    sdcard_write_txt(GPS_file, "GPS_Read: ");
-    sdcard_write_txt(GPS_file, (char *)uart_buffer);
-    sdcard_write_txt(GPS_file, "utc_time Day: ");
-    sdcard_write_txt(GPS_file, (char *)utc_time);
-    sdcard_write_txt(GPS_file, "\nLat: ");
-    sdcard_write_txt(GPS_file, (char *)Lat);
-    sdcard_write_txt(GPS_file, "\nLon: ");
-    sdcard_write_txt(GPS_file, (char *)Lon);
-    sdcard_write_txt(GPS_file, "\nSpeed: ");
-    sdcard_write_txt(GPS_file, (char *)Speed);
-    sdcard_write_txt(GPS_file, "\nSpeed_raw: ");
-    sdcard_write_txt(GPS_file, (char *)Speed_raw);
-    sdcard_write_txt(GPS_file, "\nUTC Day: ");
-    sdcard_write_txt(GPS_file, (char *)utc_day);
-    sdcard_write_txt(GPS_file, "\n-----------------------------\n");
-}
-
-void sdcard_AK09911Ctask(char *MagX, char *MagY, char *MagZ)
-{
-    const char *AK09911C_file = MOUNT_POINT "/AK09911C.txt";
-    sdcard_write_txt(AK09911C_file, "MagX: ");
-    sdcard_write_txt(AK09911C_file, (char *)MagX);
-    sdcard_write_txt(AK09911C_file, "\nMagY: ");
-    sdcard_write_txt(AK09911C_file, (char *)MagY);
-    sdcard_write_txt(AK09911C_file, "\nMagZ: ");
-    sdcard_write_txt(AK09911C_file, (char *)MagZ);
-    sdcard_write_txt(AK09911C_file, "\n-----------------------------\n");
-}
-
-void sdcard_AS5600task(char *ANGLE)
-{
-    const char *AS5600_file = MOUNT_POINT "/AS5600.txt";
-    sdcard_write_txt(AS5600_file, "ANGLE: ");
-    sdcard_write_txt(AS5600_file, (char *)ANGLE);
-    sdcard_write_txt(AS5600_file, "\n-----------------------------\n");
-}
-
-void sdcard_MPU6050task(int16_t *AccX, int16_t *AccY, int16_t *AccZ,
-                        int16_t *GyroX, int16_t *GyroY, int16_t *GyroZ)
-{
-    const char *MPU6050_file = MOUNT_POINT "/MPU6050.txt";
-    sdcard_write_txt(MPU6050_file, "AccX: ");
-    sdcard_write_txt(MPU6050_file, (char *)AccX);
-    sdcard_write_txt(MPU6050_file, "\nAccY: ");
-    sdcard_write_txt(MPU6050_file, (char *)AccY);
-    sdcard_write_txt(MPU6050_file, "\nAccZ: ");
-    sdcard_write_txt(MPU6050_file, (char *)AccZ);
-    sdcard_write_txt(MPU6050_file, "\nGyroX: ");
-    sdcard_write_txt(MPU6050_file, (char *)GyroX);
-    sdcard_write_txt(MPU6050_file, "\nGyroY: ");
-    sdcard_write_txt(MPU6050_file, (char *)GyroY);
-    sdcard_write_txt(MPU6050_file, "\nGyroZ: ");
-    sdcard_write_txt(MPU6050_file, (char *)GyroZ);
-    sdcard_write_txt(MPU6050_file, "\n-----------------------------\n");
+    else
+    {
+        if (fwrite(data, 1, len, f) != len)
+        {
+            ret = ESP_FAIL;
+        }
+    }
+    fclose(f);
+    return ret;
 }

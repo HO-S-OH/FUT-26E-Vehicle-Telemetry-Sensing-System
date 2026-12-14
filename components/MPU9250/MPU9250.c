@@ -5,21 +5,21 @@
 static i2c_master_bus_handle_t MPU9250_bus_handle = NULL;
 static i2c_master_dev_handle_t MPU9250_dev_handle = NULL;
 
-// ³õÊ¼»¯I2CºÍMPU9250
-esp_err_t MPU9250_Init(gpio_num_t sda, gpio_num_t scl) // ¶¨ÒåSDAÓëSCLµÄGPIO¿Ú
+// åˆå§‹åŒ–I2Cå’ŒMPU9250
+esp_err_t MPU9250_Init(gpio_num_t sda, gpio_num_t scl) // å®šä¹‰SDAä¸SCLçš„GPIOå£
 {
-    // ³õÊ¼»¯I2C×ÜÏß
+    // åˆå§‹åŒ–I2Cæ€»çº¿
     i2c_master_bus_config_t bus_config =
         {
             .clk_source = I2C_CLK_SRC_DEFAULT,
             .sda_io_num = sda,
             .scl_io_num = scl,
-            .glitch_ignore_cnt = 7, // 7Î»µØÖ·
+            .glitch_ignore_cnt = 7, // 7ä½åœ°å€
             .i2c_port = -1,
             .flags =
                 {
                     .enable_internal_pullup = GPIO_PULLUP_ENABLE,
-                    // Èô I2C Í¨ĞÅËÙÂÊ½Ï¸ß£¨Èç > 100kHz£¬¼´¿ìËÙÄ£Ê½£©£¬ÄÚ²¿ÉÏÀ­µç×èÇı¶¯Á¦²»×ã£¬ĞèÔÚ SDA ºÍ SCL Òı½ÅÍâ½Ó 4.7k¦¸~10k¦¸ µÄÉÏÀ­µç×èµ½ VCC¡£
+                    // è‹¥ I2C é€šä¿¡é€Ÿç‡è¾ƒé«˜ï¼ˆå¦‚ > 100kHzï¼Œå³å¿«é€Ÿæ¨¡å¼ï¼‰ï¼Œå†…éƒ¨ä¸Šæ‹‰ç”µé˜»é©±åŠ¨åŠ›ä¸è¶³ï¼Œéœ€åœ¨ SDA å’Œ SCL å¼•è„šå¤–æ¥ 4.7kÎ©~10kÎ© çš„ä¸Šæ‹‰ç”µé˜»åˆ° VCCã€‚
                 }};
     i2c_new_master_bus(&bus_config, &MPU9250_bus_handle);
 
@@ -27,56 +27,56 @@ esp_err_t MPU9250_Init(gpio_num_t sda, gpio_num_t scl) // ¶¨ÒåSDAÓëSCLµÄGPIO¿Ú
         {
             .dev_addr_length = I2C_ADDR_BIT_LEN_7,
             .device_address = MPU9250_ADDR,
-            .scl_speed_hz = 100000, // Ê±ÖÓÆµÂÊ100KHz
+            .scl_speed_hz = 100000, // æ—¶é’Ÿé¢‘ç‡100KHz
         };
 
     return i2c_master_bus_add_device(MPU9250_bus_handle, &dev_config, &MPU9250_dev_handle);
 }
 
-esp_err_t MPU9250_Writer_word(uint8_t reg, uint8_t data) // regÊÇ¶ÁÈ¡ÏàÓ¦¼Ä´æÆ÷µÄµØÖ·
+esp_err_t MPU9250_Writer_word(uint8_t reg, uint8_t data) // regæ˜¯è¯»å–ç›¸åº”å¯„å­˜å™¨çš„åœ°å€
 {
     uint8_t write_buf[2];
     write_buf[0] = reg;
     write_buf[1] = data;
-    return i2c_master_transmit(MPU9250_dev_handle, write_buf, 2, 500); // Êä³ö1×Ö½Ú
+    return i2c_master_transmit(MPU9250_dev_handle, write_buf, 2, 500); // è¾“å‡º1å­—èŠ‚
 }
 
-esp_err_t MPU9250_Read_word(uint8_t reg, uint8_t *data) // regÊÇ¶ÁÈ¡ÏàÓ¦¼Ä´æÆ÷µÄµØÖ·£¬dataÊÇµÃµ½µÄÊı¾İ£¬¸ø¸öµØÖ·¼´¿É
+esp_err_t MPU9250_Read_word(uint8_t reg, uint8_t *data) // regæ˜¯è¯»å–ç›¸åº”å¯„å­˜å™¨çš„åœ°å€ï¼Œdataæ˜¯å¾—åˆ°çš„æ•°æ®ï¼Œç»™ä¸ªåœ°å€å³å¯
 {
     uint8_t addr[1];
     addr[0] = reg;
-    return i2c_master_transmit_receive(MPU9250_dev_handle, addr, 1, (uint8_t *)data, 1, 500); // ¶ÁÈ¡2×Ö½Ú
+    return i2c_master_transmit_receive(MPU9250_dev_handle, addr, 1, (uint8_t *)data, 1, 500); // è¯»å–2å­—èŠ‚
 }
 
-// ´ÓAK8963¶ÁÈ¡µ¥¸ö¼Ä´æÆ÷£¨Í¨¹ıMPU9250ÖĞ×ª£©
+// ä»AK8963è¯»å–å•ä¸ªå¯„å­˜å™¨ï¼ˆé€šè¿‡MPU9250ä¸­è½¬ï¼‰
 uint8_t readAK8963ViaMPU9250(uint8_t ak8963_reg)
 {
     esp_err_t ret;
     uint8_t data = 0;
     uint8_t mst_ctrl = 0;
 
-    // 1. ÉèÖÃAK8963µØÖ·+¶ÁÖ¸Áî£¨´øÖØÊÔ£©
+    // 1. è®¾ç½®AK8963åœ°å€+è¯»æŒ‡ä»¤ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_ADDR, AK8963_ADDR | 0x01);
-        vTaskDelay(pdMS_TO_TICKS(10)); // ¶ÌÑÓÊ±£¬±ÜÃâÆµ·±ÖØÊÔ
+        vTaskDelay(pdMS_TO_TICKS(10)); // çŸ­å»¶æ—¶ï¼Œé¿å…é¢‘ç¹é‡è¯•
     } while (ret != ESP_OK);
 
-    // 2. ÉèÖÃÒª¶ÁÈ¡µÄAK8963¼Ä´æÆ÷µØÖ·£¨´øÖØÊÔ£©
+    // 2. è®¾ç½®è¦è¯»å–çš„AK8963å¯„å­˜å™¨åœ°å€ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_REG, ak8963_reg);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 3. ¶ÁÈ¡µ±Ç°I2C_MST_CTRLÖµ£¨´øÖØÊÔ£©
+    // 3. è¯»å–å½“å‰I2C_MST_CTRLå€¼ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Read_word(MPU9250_I2C_MST_CTRL, &mst_ctrl);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 4. ´¥·¢µ¥´Î¶Á²Ù×÷£¨´øÖØÊÔ£©
+    // 4. è§¦å‘å•æ¬¡è¯»æ“ä½œï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_CTRL, mst_ctrl | 0x80);
@@ -85,7 +85,7 @@ uint8_t readAK8963ViaMPU9250(uint8_t ak8963_reg)
 
     vTaskDelay(pdMS_TO_TICKS(150));
 
-    // 5. ´ÓMPU9250µÄEXT_SENS_DATA¶ÁÈ¡½á¹û£¨´øÖØÊÔ£¬ºËĞÄ£¡£©
+    // 5. ä»MPU9250çš„EXT_SENS_DATAè¯»å–ç»“æœï¼ˆå¸¦é‡è¯•ï¼Œæ ¸å¿ƒï¼ï¼‰
     do
     {
         ret = MPU9250_Read_word(MPU9250_EXT_SENS_DATA, &data);
@@ -94,41 +94,41 @@ uint8_t readAK8963ViaMPU9250(uint8_t ak8963_reg)
 
     return data;
 }
-// ÏòAK8963Ğ´Èëµ¥¸ö¼Ä´æÆ÷£¨Í¨¹ıMPU9250ÖĞ×ª£©
+// å‘AK8963å†™å…¥å•ä¸ªå¯„å­˜å™¨ï¼ˆé€šè¿‡MPU9250ä¸­è½¬ï¼‰
 void writeAK8963ViaMPU9250(uint8_t ak8963_reg, uint8_t data)
 {
     esp_err_t ret;
     uint8_t mst_ctrl = 0;
 
-    // 1. ÉèÖÃAK8963µØÖ·+Ğ´Ö¸Áî£¨´øÖØÊÔ£©
+    // 1. è®¾ç½®AK8963åœ°å€+å†™æŒ‡ä»¤ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_ADDR, AK8963_ADDR | 0x00);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 2. ÉèÖÃÒªĞ´ÈëµÄAK8963¼Ä´æÆ÷µØÖ·£¨´øÖØÊÔ£©
+    // 2. è®¾ç½®è¦å†™å…¥çš„AK8963å¯„å­˜å™¨åœ°å€ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_REG, ak8963_reg);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 3. ÉèÖÃÒªĞ´ÈëµÄÊı¾İ£¨Í¨¹ıMPU9250µÄI2C_MST_DATA¼Ä´æÆ÷£¬´øÖØÊÔ£©
+    // 3. è®¾ç½®è¦å†™å…¥çš„æ•°æ®ï¼ˆé€šè¿‡MPU9250çš„I2C_MST_DATAå¯„å­˜å™¨ï¼Œå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(0x27, data);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 4. ¶ÁÈ¡µ±Ç°I2C_MST_CTRLÖµ£¨´øÖØÊÔ£©
+    // 4. è¯»å–å½“å‰I2C_MST_CTRLå€¼ï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Read_word(MPU9250_I2C_MST_CTRL, &mst_ctrl);
         vTaskDelay(pdMS_TO_TICKS(10));
     } while (ret != ESP_OK);
 
-    // 5. ´¥·¢µ¥´ÎĞ´²Ù×÷£¨´øÖØÊÔ£©
+    // 5. è§¦å‘å•æ¬¡å†™æ“ä½œï¼ˆå¸¦é‡è¯•ï¼‰
     do
     {
         ret = MPU9250_Writer_word(MPU9250_I2C_MST_CTRL, mst_ctrl | 0x80);
@@ -185,14 +185,14 @@ esp_err_t MPU9250_config(void)
     uint8_t ak8963_id = readAK8963ViaMPU9250(AK8963_WIA);
     if (ak8963_id != 0x48)
     {
-        ESP_LOGE("AK8963", "AK8963Á¬½ÓÊ§°Ü");
+        ESP_LOGE("AK8963", "AK8963è¿æ¥å¤±è´¥");
         while (1)
             ;
     }
 
-    writeAK8963ViaMPU9250(AK8963_CNTL1, 0x00); // ÏÈ½øÈë¶ÏµçÄ£Ê½
+    writeAK8963ViaMPU9250(AK8963_CNTL1, 0x00); // å…ˆè¿›å…¥æ–­ç”µæ¨¡å¼
     vTaskDelay(pdMS_TO_TICKS(150));
-    writeAK8963ViaMPU9250(AK8963_CNTL1, 0x16); // Á¬Ğø²âÁ¿Ä£Ê½2
+    writeAK8963ViaMPU9250(AK8963_CNTL1, 0x16); // è¿ç»­æµ‹é‡æ¨¡å¼2
     vTaskDelay(pdMS_TO_TICKS(150));
     return ret;
 }

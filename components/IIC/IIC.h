@@ -3,8 +3,8 @@
 
 #include "driver/i2c_master.h"
 
-esp_err_t IIC_Init(gpio_num_t sda, gpio_num_t scl);    // IIC³õÊ¼»¯
-esp_err_t IIC_Writer_word(uint8_t reg, uint16_t data); // IICĞ´Èë2×Ö½ÚÊı¾İ
-esp_err_t IIC_Read_word(uint8_t reg, uint16_t *data);  // IIC¶ÁÈ¡2×Ö½ÚÊı¾İ
+esp_err_t IIC_Init(gpio_num_t sda, gpio_num_t scl);    // IICåˆå§‹åŒ–
+esp_err_t IIC_Writer_word(uint8_t reg, uint16_t data); // IICå†™å…¥2å­—èŠ‚æ•°æ®
+esp_err_t IIC_Read_word(uint8_t reg, uint16_t *data);  // IICè¯»å–2å­—èŠ‚æ•°æ®
 
 #endif
